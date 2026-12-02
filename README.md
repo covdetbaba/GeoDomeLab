@@ -6,29 +6,34 @@
 
 **Analysis, stability and fabrication of single-layer geodesic domes by matrix structural analysis.**
 
-GeoDomeLab is a Python program with a Qt window for single-layer geodesic domes
-and other pin-jointed space trusses. You set the dome (frequency, radius, cut
-height, supports), the tubes and the loads. The program builds the geometry,
-solves it by the direct stiffness method and checks every strut to AISC 360-16.
-It also finds the buckling load, traces the large-displacement path through the
-limit point, computes the natural frequencies and writes the cut list for
-fabrication. The program is checked against hand calculations, published
-benchmarks and OpenSees. Version 2.0.0.
+GeoDomeLab is a Python program with a Qt graphical user interface (GUI) for
+single-layer geodesic domes and other pin-jointed space trusses. The user
+defines the dome (frequency, radius, cut height and supports), the tube
+sections and the loads. The program generates the geometry, solves the
+structure by the direct stiffness method and checks every strut against
+AISC 360-16, the specification of the American Institute of Steel
+Construction (AISC). It also computes the buckling load, traces the
+large-displacement equilibrium path through the limit point, computes the
+natural frequencies and writes the cut list for fabrication. The program is
+checked against hand calculations, published benchmarks and OpenSees. This
+document describes version 2.0.0.
 
-**Try it in your browser, no installation:** <https://covdetbaba.github.io/GeoDomeLab/>
-(the first load takes about 10 s on a laptop and up to 40 s on a phone). It runs
-the same core library through Streamlit and Pyodide: the 6V example, the Model A
-check against the hand calculation, and your own dome from 1V to 6V. See
+**Browser version, no installation required:** <https://covdetbaba.github.io/GeoDomeLab/>
+(the first load takes about 10 s on a laptop and up to 40 s on a phone). The
+browser version runs the same core library through Streamlit and Pyodide. It
+provides the 6V example, the check of Model A against the hand calculation,
+and a user-defined dome from 1V to 6V. Details are given in
 [web/README.md](web/README.md).
 
-**Watch the demo (3.5 min):** the recording runs one complete example from
-input to output, first in the browser version and then in the desktop program
-(input, run, picking a strut, auto-sizing, the nonlinear limit point).
+**Demonstration video (3.5 min).** The recording follows one complete example
+from input to output, first in the browser version and then in the desktop
+program. It shows the input, the analysis run, the selection of a strut,
+auto-sizing and the nonlinear limit point.
 
-[![GeoDomeLab demo video: click to play](docs/img/demo_video.jpg)](https://covdetbaba.github.io/GeoDomeLab/demo/)
+[![GeoDomeLab demonstration video: click to play](docs/img/demo_video.jpg)](https://covdetbaba.github.io/GeoDomeLab/demo/)
 
-Play it at <https://covdetbaba.github.io/GeoDomeLab/demo/> (with a list of its
-parts), or download
+The video can be played at <https://covdetbaba.github.io/GeoDomeLab/demo/>,
+where a list of its segments is also given. It can also be downloaded as
 [GeoDomeLab_demo.mp4](https://github.com/covdetbaba/GeoDomeLab/releases/download/v2.0.0/GeoDomeLab_demo.mp4)
 (31 MB) from the [v2.0.0 release](https://github.com/covdetbaba/GeoDomeLab/releases/tag/v2.0.0).
 
@@ -40,40 +45,50 @@ parts), or download
 
 ## Features
 
-- **Geometry.** Class I icosahedral domes from 1V to 10V, cut at any ring of
-  nodes. Any other space truss can be opened from a model file or imported
-  from CSV files.
-- **Linear statics.** 3D truss by the direct stiffness method. Pinned, roller,
-  elastic (spring) and per-node supports.
-- **Loads.** Self weight, cladding dead load, snow (balanced or unbalanced),
-  live load, wind normal to the surface, point and nodal loads. A uniform
+- **Geometry.** Class I icosahedral domes from 1V to 10V are generated and
+  can be truncated at any ring of nodes. Any other space truss can be opened
+  from a model file or imported from comma-separated values (CSV) files.
+- **Linear statics.** Three-dimensional trusses are analysed by the direct
+  stiffness method. Pinned, roller, elastic (spring) and per-node supports
+  are available.
+- **Loads.** Self-weight, cladding dead load, snow (balanced or unbalanced),
+  live load, wind normal to the surface, and point and nodal loads. A uniform
   temperature change and support settlements form the self-straining load T.
-  ASCE 7-16 strength combinations, all editable.
-- **Member design.** AISC 360-16 tension (D2) and compression (E3, with E7 for
-  slender round HSS) for every strut, enveloped over the strength
+  The strength combinations of ASCE 7-16, the load standard of the American
+  Society of Civil Engineers (ASCE), are provided, and all of them are
+  editable.
+- **Member design.** Every strut is checked for tension (AISC 360-16,
+  Section D2) and compression (Section E3, with Section E7 for slender round
+  hollow structural sections). The checks are enveloped over the strength
   combinations.
-- **Linear buckling.** The eigenproblem [K + λ K_g] φ = 0 gives λ_cr and the
-  mode shapes.
-- **Geometric nonlinear analysis.** Corotational bars traced by load control,
-  displacement control or Crisfield's arc-length method. Limit points,
-  snap-through, P-Delta and linear paths for comparison.
-- **Imperfection study.** Limit load of domes shaped like a buckling mode, for
-  a list of amplitudes.
-- **Modal analysis.** Natural frequencies, animated mode shapes and effective
-  modal mass, with lumped or consistent mass.
-- **Fabrication.** Strut cut list with chord factors and axial angles, hub
-  types, panel types and dihedral angles. CSV export.
-- **Parameter study.** Steel mass, utilisation, λ_cr and deflection over a
-  range of frequencies, radii and dome fractions.
-- **Auto-sizing.** Fully stressed design of the strut families.
-- **Output.** A self-contained HTML report, CSV tables, PNG figures, JSON
-  model files, DXF geometry for CAD and standalone OpenSeesPy scripts.
-- **Checks built in.** Verification suite, hand-calculation validation and the
-  OpenSees cross-check run from the Validation menu.
+- **Linear buckling.** The eigenvalue problem [K + λ K_g] φ = 0 gives the
+  critical load factor λ_cr and the mode shapes.
+- **Geometric nonlinear analysis.** Corotational bar elements are used, and
+  the path is traced by load control, displacement control or Crisfield's
+  arc-length method. The analysis captures limit points and snap-through, and
+  P-Delta and linear paths are computed for comparison.
+- **Imperfection study.** Limit loads are computed for domes whose initial
+  shape follows a buckling mode, for a list of amplitudes.
+- **Modal analysis.** Natural frequencies and effective modal mass are
+  computed with a lumped or consistent mass matrix, and the mode shapes are
+  animated.
+- **Fabrication.** A strut cut list with chord factors and axial angles, hub
+  types, panel types and dihedral angles is produced and can be exported to
+  CSV.
+- **Parameter study.** Steel mass, utilisation, λ_cr and deflection are
+  computed over a range of frequencies, radii and dome fractions.
+- **Auto-sizing.** The strut families are sized by fully stressed design.
+- **Output.** The program writes a self-contained HyperText Markup Language
+  (HTML) report, CSV tables, Portable Network Graphics (PNG) figures and
+  JavaScript Object Notation (JSON) model files. It also writes Drawing
+  Exchange Format (DXF) geometry for computer-aided design (CAD) and
+  standalone OpenSeesPy scripts.
+- **Built-in checks.** The verification suite, the hand-calculation
+  validation and the OpenSees cross-check are run from the Validation menu.
 
 ## Quick start
 
-You need Python 3.10 or newer.
+GeoDomeLab requires Python 3.10 or newer.
 
 ```bash
 git clone https://github.com/covdetbaba/GeoDomeLab.git
@@ -82,21 +97,22 @@ pip install -r requirements.txt
 python run_geodome.py
 ```
 
-Or install it as a command:
+Alternatively, the package can be installed as a command:
 
 ```bash
 pip install -e .
 geodomelab                 # the same as: python -m geodome
 ```
 
-With conda: `conda env create -f environment.yml`, then
-`conda activate geodomelab`.
+To use conda, create the environment with `conda env create -f environment.yml`
+and activate it with `conda activate geodomelab`.
 
-In Spyder, open `run_geodome.py` and press F5. If the window freezes, set
-Tools > Preferences > IPython console > Graphics > Backend to Qt (or
-Automatic) and restart the kernel.
+In Spyder, open `run_geodome.py` and press F5. If the window stops
+responding, set Tools > Preferences > IPython console > Graphics > Backend to
+Qt (or Automatic) and restart the kernel.
 
-Other options (they also work with `geodomelab` and `python -m geodome`):
+The following command-line options are also accepted by `geodomelab` and
+`python -m geodome`:
 
 ```bash
 python run_geodome.py --verify               # the 75-check verification suite
@@ -105,84 +121,88 @@ python run_geodome.py --batch 6 15 0.5 out   # analyse a dome, write all results
 python run_geodome.py --help
 ```
 
-The optional OpenSees cross-check needs `pip install openseespy`
+The optional OpenSees cross-check requires `pip install openseespy`
 (or `pip install -e ".[opensees]"`).
 
-The user guide is in [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
+The user guide is provided in [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
 
-## Check it yourself
+## Reproducing the checks
 
-One command runs every test, the verification suite, both hand-calculation
-validations and, when OpenSees is installed, the quick OpenSees cross-check:
+A single command runs every test, the verification suite, both
+hand-calculation validations and, when OpenSees is installed, the quick
+OpenSees cross-check:
 
 ```bash
 python run_all_checks.py
 ```
 
-It prints one line per step and a table, and exits with code 0 only when
-everything passes. Qt runs offscreen, so no window opens. The run on
-16 November 2026 (Windows, Python 3.13) gave:
+The script prints one line per step followed by a summary table. It exits
+with code 0 only when every step passes. Qt runs offscreen, so no window
+opens. The run of 16 November 2026 (Windows, Python 3.13) gave the following
+results:
 
 | Step | Result |
 |---|---|
 | Unit and GUI tests (17 files) | 322 of 322 pass, 1 skipped |
 | Verification suite (`run_geodome.py --verify`) | 75 of 75 pass |
 | Hand calculation, Models A and B (`validation/run_validation.py`) | 80 of 80 pass |
-| Hand calculation file F1-F10, internal checks (`validation/hand_calc_ext.py`) | 120 of 120 pass |
-| Program vs hand calculation F1-F10 (`validation/run_validation_ext.py`) | 422 of 422 pass |
+| Hand-calculation file F1-F10, internal checks (`validation/hand_calc_ext.py`) | 120 of 120 pass |
+| Program versus hand calculation F1-F10 (`validation/run_validation_ext.py`) | 422 of 422 pass |
 | OpenSees cross-check, quick set (`validation/opensees_crosscheck.py --quick`) | 486 of 486 pass |
 | **Overall** | **PASS, 1505 of 1505 checks** |
 
-The skipped test compares two ways of running OpenSees and needs both of them.
-Without OpenSees the OpenSees steps are skipped, not failed. The same command
-runs on GitHub Actions for every push, on Ubuntu and Windows with Python 3.11
-and 3.12.
+The skipped test compares two ways of running OpenSees and requires both of
+them. When OpenSees is not installed, the OpenSees steps are reported as
+skipped, not as failed. The same command runs on GitHub Actions for every
+push, on Ubuntu and Windows with Python 3.11 and 3.12.
 
 ## Validation summary
 
-How each check works is in [docs/VALIDATION.md](docs/VALIDATION.md). The
-numbers below come from the files in `validation/output/` and from the run
-above.
+Each check is described in [docs/VALIDATION.md](docs/VALIDATION.md). The
+values below are taken from the files in `validation/output/` and from the
+run reported above.
 
-| What is checked | Reference | Comparisons | Worst difference |
+| Check | Reference | Comparisons | Maximum difference |
 |---|---|---|---|
-| Built-in verification suite | closed-form bars and tripod, published chord factors, Euler and Maxwell counts, method of sections, membrane theory, identities | 75 | closed forms 2.4e-16 (relative); membrane theory 2.6 % (an approximation, 5 % allowed) |
-| Linear statics of two small domes, Models A and B | hand calculation (`validation/hand_calc.py`) | 80 | 1.2e-13 % |
-| Temperature, settlement, springs, force method, von Mises path, frequencies, 2V angles, wind field, AISC E3/E7/B4.2 strength (F1-F10) | hand calculation (`validation/hand_calc_ext.py`), which does not import the program | 422 | linear 1.2e-13, modal 7.0e-16, nonlinear path 4.9e-10 (relative) |
-| 24-member star dome snap-through | Greco & Venturini (2006), Iu & Bradford (2012) | first limit point and first zero-load state | limit at 0.768 cm (published: near 0.75 cm); zero load at 1.88 cm, node 2 up 0.116 cm (published: about 19 mm and 1.16 mm) |
-| von Mises two-bar truss | exact closed form, derived here (the problem of Pecknold et al. 1985) | part of F6 | 4.9e-10 along the path |
-| Chord factors 2V to 8V | the Domerama chord-factor chart (2V to 8V) and the closed forms for 2V | 2V and 4V in the suite, 2V to 8V in the tests | 2V to 6V within the printed decimals; 7V and 8V: the largest group of each printed row within 1e-5 (worst 8.5e-6), the smaller groups the chart merges within 6e-5 (worst 4.7e-5) |
-| Statics, modes and nonlinear paths of 1V to 8V domes and benchmarks | OpenSees 3.8.0 (`corotTruss`, `eigen`) | 1069 | statics 2.19e-13, frequencies 2.72e-13, nonlinear λ 4.14e-11 (normwise; 4.38e-11 pointwise) |
+| Built-in verification suite | Closed-form bars and tripod, published chord factors, Euler and Maxwell counts, method of sections, membrane theory, identities | 75 | Closed forms 2.4e-16 (relative), membrane theory 2.6 % (an approximation, with a tolerance of 5 %) |
+| Linear statics of two small domes, Models A and B | Hand calculation (`validation/hand_calc.py`) | 80 | 1.2e-13 % |
+| Temperature, settlement, springs, force method, von Mises path, frequencies, 2V angles, wind field, AISC E3/E7/B4.2 strength (F1-F10) | Hand calculation (`validation/hand_calc_ext.py`), which does not import the program | 422 | Linear 1.2e-13, modal 7.0e-16, nonlinear path 4.9e-10 (relative) |
+| 24-member star dome snap-through | Greco & Venturini (2006), Iu & Bradford (2012) | First limit point and first zero-load state | Limit point at 0.768 cm (published: near 0.75 cm), zero load at 1.88 cm with node 2 displaced 0.116 cm upward (published: about 19 mm and 1.16 mm) |
+| von Mises two-bar truss | Exact closed form derived in this work (the problem of Pecknold et al. 1985) | Part of F6 | 4.9e-10 along the path |
+| Chord factors 2V to 8V | The Domerama chord-factor chart (2V to 8V) and the closed forms for 2V | 2V and 4V in the suite, 2V to 8V in the tests | 2V to 6V within the printed decimals. For 7V and 8V, the largest group of each printed row agrees within 1e-5 (maximum 8.5e-6), and the smaller groups that the chart merges agree within 6e-5 (maximum 4.7e-5) |
+| Statics, modes and nonlinear paths of 1V to 8V domes and benchmarks | OpenSees 3.8.0 (`corotTruss`, `eigen`) | 1069 | Statics 2.19e-13, frequencies 2.72e-13, nonlinear λ 4.14e-11 (normwise, 4.38e-11 pointwise) |
 
-OpenSees shares only the input data with GeoDomeLab: nodes, members, E and A,
-supports, the factored load vector, thermal strains, settlements and masses.
-It does not check the load generation, the AISC checks or λ_cr. The hand
-calculations cover the dead, snow and wind load generation (Models A and B,
-F9), the AISC checks (Model A, F10) and λ_cr (Model A). The unbalanced snow
-pattern and the default combination factors are checked by unit tests only,
-and the wind Cp table is an illustrative simplification.
+The OpenSees model shares only the input data with GeoDomeLab: nodes,
+members, E and A, supports, the factored load vector, thermal strains,
+settlements and masses. The OpenSees cross-check does not test the load
+generation, the AISC checks or λ_cr. The hand calculations cover the
+dead, snow and wind load generation (Models A and B, F9), the AISC checks
+(Model A, F10) and λ_cr (Model A). The unbalanced snow pattern and the
+default combination factors are checked by unit tests only. The table of
+wind pressure coefficients (Cp) is an illustrative simplification.
 
 ## Examples
 
-The **Examples** menu loads ready models with known answers. Hover over an
-entry to read what it checks.
+The **Examples** menu loads prepared models with known solutions. A tooltip
+on each entry states what the example checks.
 
-| Example | What it shows |
+| Example | Description |
 |---|---|
-| Validation Model A, 1V pentagonal cap | 3 free DOF, solved by hand with every matrix written out |
-| Validation Model B, 1V dome on its lower ring | 18 free DOF, solved by hand with five-fold symmetry |
-| von Mises two-bar truss | snap-through; λ_cr overestimates the true limit load 5.2 times |
-| 24-member shallow star dome | the classic snap-through benchmark; λ_cr is 4.8 times too high |
-| Planar three-bar truss | temperature and settlement in an indeterminate truss, checked by the force method |
-| Case study, 6V dome, 30 m span | the worked example of the report |
+| Validation Model A, 1V pentagonal cap | 3 free degrees of freedom (DOFs), solved by hand with every matrix written out |
+| Validation Model B, 1V dome on its lower ring | 18 free DOFs, solved by hand with five-fold symmetry |
+| von Mises two-bar truss | Snap-through, with λ_cr overestimating the true limit load by a factor of 5.2 |
+| 24-member shallow star dome | The classical snap-through benchmark, with λ_cr equal to 4.8 times the true limit load |
+| Planar three-bar truss | Temperature and settlement in an indeterminate truss, checked by the force method |
+| Case study, 6V dome, 30 m span | The worked example of the report |
 
-The same models are saved in `examples/models/*.json` (open them with File >
-Open). The Examples menu builds the models in code, so it works without these
-files. The `examples/` and `validation/` folders are not part of the installed
-package. They are used in place from the clone, which `pip install -e .` keeps.
-`examples/csv_truss/` is a small pyramid roof in the CSV import format.
+The same models are stored in `examples/models/*.json` and can be opened with
+File > Open. The Examples menu builds the models in code, so it does not
+require these files. The `examples/` and `validation/` folders are not part
+of the installed package. They are used in place from the cloned repository,
+which `pip install -e .` retains. The folder `examples/csv_truss/` contains a
+small pyramid roof in the CSV import format. The script
 `examples/worked_example.py` analyses, auto-sizes and reports the 6V case
-study without the window (`python run_geodome.py --demo`).
+study without opening the window (`python run_geodome.py --demo`).
 
 ## Project layout
 
@@ -226,15 +246,16 @@ GeoDomeLab/
 ## Documentation
 
 - [User guide](docs/USER_GUIDE.md): every menu, panel and tab, the input
-  formats, a first analysis step by step, and troubleshooting.
-- [Validation](docs/VALIDATION.md): how the program is verified and
-  validated, with the numbers.
+  formats, a step-by-step first analysis, and troubleshooting.
+- [Validation](docs/VALIDATION.md): the verification and validation of the
+  program, with the numerical results.
 - [Theory](docs/THEORY.md): the methods and equations, with references.
 
-## How to cite
+## Citation
 
-If you use GeoDomeLab or its results, please cite it. GitHub shows a "Cite
-this repository" button built from [CITATION.cff](CITATION.cff). In text:
+Users of GeoDomeLab or of its results are asked to cite it. GitHub displays a
+"Cite this repository" button generated from [CITATION.cff](CITATION.cff).
+The reference in text form is:
 
 > Babazade, J. (2026). *GeoDomeLab: analysis, stability and fabrication of
 > single-layer geodesic domes by matrix structural analysis* (Version 2.0.0)
@@ -242,24 +263,25 @@ this repository" button built from [CITATION.cff](CITATION.cff). In text:
 
 ## License
 
-All rights reserved by Jovdat Babazade. GeoDomeLab is free to use for your
-own calculations, study, teaching and research, with credit to the author.
-Credit it as "GeoDomeLab, developed by Jovdat Babazade" with the repository
-address. Do not republish, sell or claim it as your own. See
-[LICENSE](LICENSE) for the full terms.
+All rights reserved by Jovdat Babazade. GeoDomeLab may be used free of charge
+for the user's own calculations, study, teaching and research, with credit to
+the author. The credit must take the form "GeoDomeLab, developed by Jovdat
+Babazade" together with the repository address. GeoDomeLab may not be
+republished or sold, and it may not be claimed as the user's own work. The
+full terms are given in [LICENSE](LICENSE).
 
 ## Engineering disclaimer
 
 GeoDomeLab is a tool for structural analysis and preliminary design. It is
-provided as is, with no warranty. Check every result. A qualified engineer
-must review and approve any design and is responsible for the final structure
-under the codes that apply to it.
+provided as is, with no warranty. Every result must be checked. A qualified
+engineer must review and approve any design and is responsible for the final
+structure under the codes that apply to it.
 
 ## Author
 
-Jovdat Babazade, Louisiana State University.
+Jovdat Babazade, Louisiana State University (LSU).
 
 GeoDomeLab began as the final project of CE 7405, Statically Indeterminate
-Structures, at LSU (2026). It was developed with the help of an AI coding
-assistant, as the course policy allows. The disclosure is in
-[docs/ai_acknowledgment.md](docs/ai_acknowledgment.md).
+Structures, at LSU (2026). It was developed with the aid of an artificial
+intelligence (AI) coding assistant, as the course policy allows. The
+disclosure is given in [docs/ai_acknowledgment.md](docs/ai_acknowledgment.md).

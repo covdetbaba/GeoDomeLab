@@ -1,11 +1,12 @@
 # GeoDomeLab theory and method
 
-This page summarises the methods in GeoDomeLab 2.0 and the equations behind
-them. The module docstrings in `geodome/` give the same equations next to the
-code. Help > Theory and method in the window shows a shorter version.
+This document summarises the methods implemented in GeoDomeLab 2.0 and the
+equations on which they are based. The module docstrings in `geodome/` state
+the same equations alongside the code. A shorter version is shown in the
+program window under Help > Theory and method.
 
 Books are cited by chapter. Section and equation numbers are given only where
-they were checked against the source.
+they have been verified against the source.
 
 ## Contents
 
@@ -25,30 +26,31 @@ they were checked against the source.
 
 ## 1. Conventions
 
-- SI units inside the program: m, N, Pa, kg, °C.
-- Tension is positive. The z axis points up.
-- Three translations per node. The DOF numbers of node $n$ are $3n$ ($x$),
-  $3n+1$ ($y$) and $3n+2$ ($z$).
-- Every strut is a straight pin-ended bar with axial force only.
+- The program uses SI units internally: m, N, Pa, kg and °C.
+- Tension is taken as positive. The z axis points upward.
+- Each node has three translational degrees of freedom (DOFs). The DOF
+  numbers of node $n$ are $3n$ ($x$), $3n+1$ ($y$) and $3n+2$ ($z$).
+- Every strut is modelled as a straight, pin-ended bar that carries axial
+  force only.
 
 ## 2. Geometry
 
-GeoDomeLab builds Class I icosahedral geodesic domes. Each of the 20 faces of
-an icosahedron is split into $\nu^2$ triangles, where $\nu$ is the frequency.
-Every new point is projected radially onto the sphere of radius $R$. A full
-sphere has
+GeoDomeLab generates Class I icosahedral geodesic domes. Each of the 20 faces
+of an icosahedron is subdivided into $\nu^2$ triangles, where $\nu$ is the
+frequency. Every new vertex is projected radially onto the sphere of radius
+$R$. A full sphere has
 
 $$
 V = 10\nu^2 + 2, \qquad E = 30\nu^2, \qquad F = 20\nu^2, \qquad V - E + F = 2 .
 $$
 
-Twelve nodes have 5 struts and the rest have 6. The closed sphere is exactly
-isostatic: $E = 3V - 6$ (Maxwell's count).
+Twelve nodes connect 5 struts each, and the remaining nodes connect 6. The
+closed sphere is exactly isostatic: $E = 3V - 6$ (Maxwell's count).
 
-The dome is cut on a horizontal plane at a ring of existing nodes, so the
-base is always a closed polygon. Supports go on the free edge of the cut mesh.
-Struts of equal length (within a tolerance) form one strut family. The chord
-factor of a family is
+The dome is truncated by a horizontal plane through a ring of existing nodes,
+so the base is always a closed polygon. Supports are placed on the free edge
+of the truncated mesh. Struts of equal length (within a tolerance) form one
+strut family. The chord factor of a family is
 
 $$
 \mathrm{cf} = \frac{L}{R} .
@@ -56,18 +58,20 @@ $$
 
 For 2V the closed forms are $\mathrm{cf} = 2\sin 18^\circ = 0.618034$ and
 $\mathrm{cf} = 2\sin\!\left(\tfrac14 \arccos\tfrac{1}{\sqrt5}\right) = 0.546533$
-(the Domerama chord-factor chart prints 0.61803 and 0.54653). $2\sin 18^\circ = 1/\varphi$ is the edge of the
-icosidodecahedron formed by the icosahedron's edge midpoints.
+(the Domerama chord-factor chart lists 0.61803 and 0.54653). The value
+$2\sin 18^\circ = 1/\varphi$ is the edge length of the icosidodecahedron
+formed by the edge midpoints of the icosahedron.
 
-Any other space truss can be read from a model file or from CSV files. Its
-coordinates are used as given. Its "radius" is the best-fit sphere radius
-when the nodes lie on a sphere, and it is undefined otherwise.
+Any other space truss can be imported from a model file or from
+comma-separated values (CSV) files. Its nodal coordinates are used as given.
+Its "radius" is the radius of the best-fit sphere when the nodes lie on a
+sphere, and it is undefined otherwise.
 
 ## 3. Direct stiffness method
 
-For a bar from node $i$ to node $j$ with length $L$, area $A$, modulus $E$ and
-unit vector $\mathbf c = (\mathbf x_j - \mathbf x_i)/L$, the element
-stiffness in global axes is
+For a bar from node $i$ to node $j$ with length $L$, cross-sectional area $A$,
+elastic modulus $E$ and unit vector $\mathbf c = (\mathbf x_j - \mathbf x_i)/L$,
+the element stiffness matrix in global axes is
 
 $$
 \mathbf k = \frac{EA}{L}
@@ -75,8 +79,8 @@ $$
 -\mathbf c\mathbf c^T & \mathbf c\mathbf c^T \end{bmatrix} .
 $$
 
-The element matrices are added into the global stiffness $\mathbf K$
-(sparse). The DOFs are split into free ($f$) and supported ($s$) sets
+The element matrices are assembled into the sparse global stiffness matrix
+$\mathbf K$. The DOFs are partitioned into free ($f$) and supported ($s$) sets
 (McGuire, Gallagher & Ziemian 2000, Ch. 3):
 
 $$
@@ -87,85 +91,92 @@ $$
 \mathbf R = \mathbf K_{sf}\,\mathbf u_f + \mathbf K_{ss}\,\mathbf u_s - \mathbf F_s - \mathbf F_{0s} .
 $$
 
-- $\mathbf u_s$ holds prescribed support movements (settlements).
+- $\mathbf u_s$ contains the prescribed support displacements (settlements).
 - An initial (free) strain $\varepsilon_0$, for example $\alpha\,\Delta T$,
-  gives the equivalent load
+  produces the equivalent load
   $\mathbf F_0 = \sum EA\,\varepsilon_0 \,[-\mathbf c;\ +\mathbf c]$.
 - The axial force is
-  $N = EA\left(\dfrac{e}{L} - \varepsilon_0\right)$ with the elongation
+  $N = EA\left(\dfrac{e}{L} - \varepsilon_0\right)$, where the elongation is
   $e = \mathbf c^T(\mathbf u_j - \mathbf u_i)$.
-- An elastic support is a free DOF with its spring stiffness $k$ added to
-  the diagonal of $\mathbf K_{ff}$. Its spring force $-k\,u$ is reported as a
-  reaction.
+- An elastic support is treated as a free DOF, and its spring stiffness $k$
+  is added to the diagonal of $\mathbf K_{ff}$. The spring force $-k\,u$ is
+  reported as a reaction.
 
-Every solve checks itself:
+Every solution is verified by the following internal checks:
 
 - the equilibrium residual $\lVert \mathbf K_{ff}\mathbf u_f - \mathbf F^{*}_f\rVert / \lVert \mathbf F^{*}_f\rVert$,
   where $\mathbf F^{*}_f$ is the right-hand side of the first equation above,
-- the balance $\sum \mathbf F + \sum \mathbf R = \mathbf 0$,
-- the strain-energy identity. Without initial strains and settlements it is
+- the force balance $\sum \mathbf F + \sum \mathbf R = \mathbf 0$, and
+- the strain-energy identity. In the absence of initial strains and
+  settlements, it reads
   $\tfrac12 \mathbf F^T \mathbf u = \sum \dfrac{N^2 L}{2EA} + \sum \tfrac12 k u^2$.
-  The solver uses a general form that also holds with them.
+  The solver uses a general form that also holds when they are present.
 
 ## 4. Loads and combinations
 
-**Dead load D.** Strut self weight $\rho A L g$, half to each end node, plus
-a cladding pressure on the faceted surface area.
+**Dead load D.** The dead load consists of the strut self-weight
+$\rho A L g$, assigned half to each end node, and a cladding pressure on the
+faceted surface area.
 
-**Snow S and live load L.** A pressure on the horizontally projected area
-of the panels that face up: a panel takes $p\,A\max(n_z, 0)$ with its
-outward normal $\mathbf n$, so the panels below the equator of a deep dome
-carry none. Unbalanced snow puts $1.5p$ on the half $x \ge 0$ and $0.5p$ on
-the other half. This is a simple test pattern, not the ASCE 7-16 curved-roof
-rule (Fig. 7.6-2). A crown point load can be added to L.
+**Snow S and live load L.** Both loads are pressures on the horizontally
+projected area of the upward-facing panels. A panel with outward normal
+$\mathbf n$ receives $p\,A\max(n_z, 0)$, so the panels below the equator of a
+deep dome carry no snow or live load. Unbalanced snow applies $1.5p$ to the
+half $x \ge 0$ and $0.5p$ to the other half. This is a simple test pattern,
+not the curved-roof provision of ASCE 7-16 (Fig. 7.6-2). A point load at the
+crown can be added to L.
 
-**Wind W.** A pressure $p = q_z\,G\,C_p$ normal to the surface, with the
-velocity pressure
+**Wind W.** The wind load is a pressure $p = q_z\,G\,C_p$ normal to the
+surface, with the velocity pressure
 
 $$
 q_z = 0.613\,K_z K_{zt} K_d V^2 \quad [\mathrm{Pa},\ V \text{ in m/s}] .
 $$
 
-$C_p$ is interpolated along the meridian angle $\theta$, measured from the
-windward base ($0^\circ$) over the crown ($90^\circ$) to the leeward base
-($180^\circ$):
+The pressure coefficient $C_p$ is interpolated along the meridian angle
+$\theta$, which is measured from the windward base ($0^\circ$) over the crown
+($90^\circ$) to the leeward base ($180^\circ$):
 
 | $\theta$ | 0° | 30° | 60° | 90° | 120° | 150° | 180° |
 |---|---|---|---|---|---|---|---|
 | $C_p$ | +0.80 | +0.20 | −0.60 | −1.00 | −0.80 | −0.50 | −0.40 |
 
-This 7-point curve is an illustrative simplification that follows the
-trend of the ASCE 7 domed-roof chart; it is not read from Fig. 27.3-2. The
-wind direction is the direction the wind blows towards, measured from $+x$
-(0 means wind from $-x$, so the windward base is at $x = -R$). Each node $i$
-takes $-p_i A_i \mathbf n_i$ with its surface tributary area $A_i$ and its
-radial normal $\mathbf n_i$. Under a uniform pressure this gives a little
-less than the exact resultant of the faceted surface, $p$ times the plan
-area: 5.1 % less at 2V, 1.4 % at 4V, 0.6 % at 6V and 0.35 % at 8V.
+This 7-point curve is an illustrative simplification that follows the trend
+of the ASCE 7 domed-roof chart. It is not read from Fig. 27.3-2. The wind
+direction is defined as the direction towards which the wind blows, measured
+from $+x$ (0 denotes wind from $-x$, so the windward base is at $x = -R$).
+Each node $i$ receives the load $-p_i A_i \mathbf n_i$, where $A_i$ is its
+surface tributary area and $\mathbf n_i$ is its radial normal. Under a
+uniform pressure, these nodal loads give a resultant slightly smaller than the
+exact resultant of the faceted surface, which equals $p$ times the plan area.
+The resultant of the nodal loads is 5.1 % smaller at 2V, 1.4 % at 4V, 0.6 %
+at 6V and 0.35 % at 8V.
 
-**Tributary areas.** Area loads go to the nodes by tributary area: one third
-of each triangular panel that meets the node.
+**Tributary areas.** Area loads are distributed to the nodes by tributary
+area. The tributary area of a node consists of one third of the area of each
+triangular panel that meets the node.
 
-**Nodal loads** can be added to any of the cases D, S, L and W.
+**Nodal loads** can be added to any of the load cases D, S, L and W.
 
-**Self-straining load T.** A uniform temperature change $\Delta T$ and support
-settlements $\boldsymbol\delta$ (ASCE 7 notation). T is not a nodal load. A
-combination with factor $\gamma_T$ uses
+**Self-straining load T.** The self-straining load consists of a uniform
+temperature change $\Delta T$ and support settlements $\boldsymbol\delta$
+(ASCE 7 notation). T is not applied as a nodal load. A combination with the
+factor $\gamma_T$ uses
 
 $$
 \varepsilon_0 = \gamma_T\,\alpha\,\Delta T, \qquad \mathbf u_s = \gamma_T\,\boldsymbol\delta .
 $$
 
-A statically determinate truss gets no member force from T. A dome with
-redundant members does. ASCE 7-16 Sec. 2.3.4 covers combinations with T and
-asks for a load factor of at least 1.0 on T. The thermal coefficients are
-$11.7\times10^{-6}$/°C for ASTM steels (the value conventionally used for
-structural steel at ambient temperature), $12\times10^{-6}$/°C for EN steels
-(EN 1993-1-1, 3.2.6) and $23\times10^{-6}$/°C for aluminium
-(EN 1999-1-1, 3.2.5).
+A statically determinate truss develops no member forces under T, whereas a
+dome with redundant members does. ASCE 7-16 Sec. 2.3.4 covers combinations
+that include T and requires a load factor of at least 1.0 on T. The
+coefficients of thermal expansion are $11.7\times10^{-6}$/°C for ASTM steels
+(the value conventionally used for structural steel at ambient temperature),
+$12\times10^{-6}$/°C for EN steels (EN 1993-1-1, 3.2.6) and
+$23\times10^{-6}$/°C for aluminium (EN 1999-1-1, 3.2.5).
 
 **Combinations.** The default strength combinations follow ASCE 7-16,
-Sec. 2.3.1, with S standing for roof live, snow or rain:
+Sec. 2.3.1, where S stands for roof live load, snow or rain:
 
 | Name | Combination | ASCE 7-16 Sec. 2.3.1 |
 |---|---|---|
@@ -178,24 +189,26 @@ Sec. 2.3.1, with S standing for roof live, snow or rain:
 | SLS | 1.0D + 1.0S (serviceability, for the deflection check) | |
 
 When the live load L is not zero, ASCE 7 also adds 1.0L to combinations 3
-and 4; add those rows by hand. A run names any load case (D, S, L or W) that
-is defined but used by no strength combination. Every combination is
-solved. The member checks use the envelope of the
+and 4. These rows must be added manually. Each run reports any load case
+(D, S, L or W) that is defined but not used by any strength combination.
+Every combination is solved. The member checks use the envelope of the
 strength combinations. The deflection check compares the span with the
 largest nodal displacement under the serviceability combinations.
 
 ## 5. Member checks to AISC 360-16
 
-Each strut is a round HSS (CHS) with gross area $A_g$, radius of gyration $r$,
-effective length $KL$ and LRFD factors $\phi_t = \phi_c = 0.90$ (AISC 2016).
+Each strut is a round hollow structural section (HSS), also designated a
+circular hollow section (CHS), with gross area $A_g$, radius of gyration $r$,
+effective length $KL$ and load and resistance factor design (LRFD) resistance
+factors $\phi_t = \phi_c = 0.90$ (AISC 2016).
 
-Tension, yielding (D2):
+Tensile yielding (D2):
 
 $$
 \phi_t P_n = \phi_t F_y A_g .
 $$
 
-Compression, flexural buckling (E3):
+Flexural buckling in compression (E3):
 
 $$
 F_e = \frac{\pi^2 E}{(KL/r)^2}, \qquad
@@ -222,16 +235,16 @@ $$
 U = \max\left(\frac{N_t}{\phi_t P_{n,t}},\ \frac{|N_c|}{\phi_c P_{n,c}}\right)
 $$
 
-over the strength envelope. The design wall thickness factor (B4.2, 0.93 for
-ERW HSS such as ASTM A500) scales $t$ in the strength checks only, not in the
-stiffness. Tension rupture at the connection is not checked, because the hub
-detail is not modelled. AISC 360 is a steel specification: for aluminium the
-program still gives forces and displacements, and every run says that the
-member checks do not apply.
+taken over the strength envelope. The design wall thickness factor (B4.2,
+0.93 for electric-resistance-welded (ERW) HSS such as ASTM A500) scales $t$
+in the strength checks only and not in the stiffness. Tensile rupture at the
+connection is not checked, because the hub detail is not modelled. AISC 360
+is a steel specification. For aluminium, the program still reports forces and
+displacements, and every run states that the member checks do not apply.
 
 ## 6. Linear buckling
 
-The geometric stiffness of a bar with axial force $N$ is
+The geometric stiffness matrix of a bar with axial force $N$ is
 
 $$
 \mathbf k_g = \frac{N}{L}
@@ -240,29 +253,32 @@ $$
 $$
 
 With $\mathbf K_g$ assembled from the member forces $N_{\mathrm{ref}}$ of the
-governing combination, the critical load factor $\lambda_{cr}$ solves
+governing combination, the critical load factor $\lambda_{cr}$ satisfies
 
 $$
 \left[\mathbf K + \lambda\,\mathbf K_g(N_{\mathrm{ref}})\right]\boldsymbol\phi = \mathbf 0
 $$
 
-(McGuire et al. 2000, Ch. 9). It is solved as the symmetric problem
+(McGuire et al. 2000, Ch. 9). It is solved as the symmetric generalised
+eigenvalue problem
 $(-\mathbf K_g)\boldsymbol\phi = \mu\,\mathbf K\boldsymbol\phi$ with
 $\lambda = 1/\mu$. The largest $\mu$ gives the smallest positive
-$\lambda_{cr}$. Problems up to 2400 free DOFs use a dense solver, larger ones
-a sparse shift-invert solver. Springs are part of $\mathbf K$.
+$\lambda_{cr}$. Problems with up to 2400 free DOFs use a dense solver, and
+larger problems use a sparse shift-invert solver. Spring stiffnesses are
+included in $\mathbf K$.
 
-$\lambda_{cr}$ is the bifurcation load factor of the perfect structure. A
-shallow dome can snap through well below it, so GeoDomeLab also traces the
-nonlinear path.
+The factor $\lambda_{cr}$ is the bifurcation load factor of the perfect
+structure. A shallow dome can snap through at a load well below this value,
+so GeoDomeLab also traces the nonlinear equilibrium path.
 
 ## 7. Geometrically nonlinear analysis
 
-**Corotational bar.** Displacements can be large. Strains stay small and the
-material stays elastic. With the current bar vector
-$\mathbf d = \mathbf d_0 + \mathbf u_j - \mathbf u_i$, current length
-$l = \lVert\mathbf d\rVert$ and unit vector $\mathbf c = \mathbf d/l$
-(Crisfield 1991, Ch. 3):
+**Corotational bar.** Displacements may be large, whereas strains remain
+small and the material remains elastic. With the current bar vector
+$\mathbf d = \mathbf d_0 + \mathbf u_j - \mathbf u_i$, the current length
+$l = \lVert\mathbf d\rVert$ and the unit vector $\mathbf c = \mathbf d/l$
+(Crisfield 1991, Ch. 3), the strain, axial force, internal force vector and
+tangent stiffness matrix are
 
 $$
 \varepsilon = \frac{l - L}{L}, \qquad N = EA\,\varepsilon, \qquad
@@ -275,14 +291,15 @@ $$
 \mathbf k_3 = \frac{EA}{L}\,\mathbf c\mathbf c^T + \frac{N}{l}\left(\mathbf I - \mathbf c\mathbf c^T\right) .
 $$
 
-This is engineering strain on the original length, the same measure and
-tangent as the OpenSees `corotTruss` element. The tests check the tangent
-against finite differences.
+The strain measure is the engineering strain referred to the original
+length. This strain measure and its tangent are the same as those of the
+OpenSees `corotTruss` element. The test suite verifies the tangent against
+finite differences.
 
-**Equilibrium.** The load is $\lambda\,\mathbf F_{\mathrm{ref}}$, where
-$\mathbf F_{\mathrm{ref}}$ is the D, S, L and W part of one combination. The
-self-straining load T is left out. Each iteration forms the tangent again
-(full Newton-Raphson) and solves
+**Equilibrium.** The applied load is $\lambda\,\mathbf F_{\mathrm{ref}}$,
+where $\mathbf F_{\mathrm{ref}}$ is the D, S, L and W part of one
+combination. The self-straining load T is excluded. Each iteration recomputes
+the tangent stiffness matrix (full Newton-Raphson) and solves
 
 $$
 \mathbf r = \lambda\,\mathbf F_{\mathrm{ref}} - \mathbf f(\mathbf u), \qquad
@@ -290,18 +307,19 @@ $$
 \mathbf K_T\,\mathbf v_t = \mathbf F_{\mathrm{ref}}
 $$
 
-(McGuire et al. 2000, Ch. 12). Convergence needs
+(McGuire et al. 2000, Ch. 12). Convergence requires
 $\lVert\mathbf r\rVert / \lVert\lambda\mathbf F_{\mathrm{ref}}\rVert < 10^{-8}$
 and a small displacement correction.
 
-**Load control** fixes $\lambda$ in each step. It cannot pass a load maximum.
+**Load control** prescribes $\lambda$ in each step. It cannot pass a load
+maximum.
 
-**Displacement control** fixes one DOF $c$ in each step and sets
-$\delta\lambda = -v_{r,c}/v_{t,c}$. It passes a load maximum but fails where
-the control displacement snaps back.
+**Displacement control** prescribes one DOF $c$ in each step and sets
+$\delta\lambda = -v_{r,c}/v_{t,c}$. It can pass a load maximum but fails
+where the control displacement snaps back.
 
-**Arc-length** (Riks 1979; Crisfield 1981; Crisfield 1991, Ch. 9). Each step
-keeps the cylindrical constraint
+**Arc-length method** (Riks 1979; Crisfield 1981; Crisfield 1991, Ch. 9).
+Each step enforces the cylindrical constraint
 $\Delta\mathbf u^T\Delta\mathbf u = \Delta l^2$. With
 $\delta\mathbf u = \mathbf v_r + \delta\lambda\,\mathbf v_t$, the corrector
 solves
@@ -313,45 +331,48 @@ b = 2\,\mathbf v_t\cdot(\Delta\mathbf u + \mathbf v_r), \quad
 c = \lVert\Delta\mathbf u + \mathbf v_r\rVert^2 - \Delta l^2 ,
 $$
 
-and keeps the root whose new increment is closest in direction to the step
-so far. The predictor takes the sign of the previous increment. The arc
-length adapts to the number of iterations, and a failed step is cut back.
-This follows the path through load maxima and snap-backs.
+and keeps the root whose updated increment is closest in direction to the
+increment accumulated so far in the step. The predictor takes the sign of the
+previous increment. The arc length is adapted to the number of iterations,
+and the size of a failed step is reduced. The method thus follows the path
+through load maxima and snap-backs.
 
 **Stability along the path.** The program tracks the sign of
-$\det\mathbf K_T$, the number of negative eigenvalues of $\mathbf K_T$ (up to
-600 free DOFs) and the current stiffness parameter
+$\det\mathbf K_T$ and the number of negative eigenvalues of $\mathbf K_T$
+(up to 600 free DOFs). It also tracks the current stiffness parameter
 
 $$
 S_p = \frac{\mathbf F^T\mathbf K_0^{-1}\mathbf F}{\mathbf F^T\mathbf K_T^{-1}\mathbf F} .
 $$
 
-The first load maximum $\lambda_{\mathrm{limit}}$ is refined and classed as a
-limit point or a bifurcation by the load projection of the critical mode.
-Above 600 free DOFs only the sign of $\det\mathbf K_T$ is available. A pair
-of equal eigenvalues crossing zero together (a double bifurcation, common in
-symmetric domes) leaves that sign unchanged, so it can be missed; the run
-says so, and $\lambda_{\mathrm{limit}}$ should then be compared with
-$\lambda_{cr}$. A bracketed bifurcation is accurate to about $10^{-9}$
-(relative). A first arc-length step that would go to a negative load is cut
-back, and a path that dips below zero before its first maximum is not
-reported as a limit point.
+The first load maximum $\lambda_{\mathrm{limit}}$ is refined and classified
+as a limit point or a bifurcation according to the load projection of the
+critical mode. Above 600 free DOFs, only the sign of $\det\mathbf K_T$ is
+available. A pair of equal eigenvalues that cross zero together (a double
+bifurcation, which is common in symmetric domes) leaves this sign unchanged
+and can therefore be missed. The run reports this possibility, and
+$\lambda_{\mathrm{limit}}$ should then be compared with $\lambda_{cr}$. A
+bracketed bifurcation is accurate to about $10^{-9}$ in relative terms. A
+first arc-length step that would lead to a negative load is shortened, and a
+path whose load falls below zero before its first maximum is not reported as
+a limit point.
 
 **Comparison paths.** The plot also shows the linear path and the linearised
-second-order (P-Delta style) path
+second-order (P-Delta type) path
 
 $$
 \mathbf u = \lambda\,\mathbf K^{-1}\mathbf F_{\mathrm{ref}}, \qquad
 \mathbf u = \lambda\left(\mathbf K + \lambda\,\mathbf K_{g,\mathrm{ref}}\right)^{-1}\mathbf F_{\mathrm{ref}} ,
 $$
 
-and reports $\lambda_{\mathrm{limit}}/\lambda_{cr}$. The program reports the
-$\lambda$ at which the first strut reaches its Euler load and its design
-strength. The path itself does not include strut buckling or yielding.
+and reports $\lambda_{\mathrm{limit}}/\lambda_{cr}$. The program also reports
+the value of $\lambda$ at which the first strut reaches its Euler load and the
+value at which the first strut reaches its design strength. The path itself
+does not account for strut buckling or yielding.
 
-**Closed-form check.** For the von Mises two-bar truss with half span $b$,
-rise $h$, $L = \sqrt{b^2 + h^2}$, apex deflection $w$, $y = h - w$ and
-$l = \sqrt{b^2 + y^2}$, the exact engineering-strain path is
+**Closed-form verification.** For the von Mises two-bar truss with half span
+$b$, rise $h$, $L = \sqrt{b^2 + h^2}$, apex deflection $w$, $y = h - w$ and
+$l = \sqrt{b^2 + y^2}$, the exact equilibrium path for engineering strain is
 
 $$
 P(w) = 2EA\,y\left(\frac1l - \frac1L\right),
@@ -359,44 +380,47 @@ $$
 
 with the limit point at $l^{*} = (b^2 L)^{1/3}$ and the linearised critical
 load $P_{cr} = 2EA\,h^3/(L\,b^2)$. These closed forms are derived here for
-engineering strain; the problem itself is the one studied by Pecknold,
+engineering strain. The problem itself is the one studied by Pecknold,
 Ghaboussi & Healey (1985).
 
 ## 8. Imperfection sensitivity
 
 Single-layer domes are sensitive to imperfections (Gioncu 1995). The
-imperfection study moves the nodes to
+imperfection study displaces the nodes to the positions
 
 $$
 \mathbf X = \mathbf X_0 + a\,\boldsymbol\phi ,
 $$
 
 where $\boldsymbol\phi$ is a linear buckling mode scaled so that its largest
-component is 1 and $a$ is the amplitude. Both signs of $a$ are run, and the
-lower limit load is kept. The result is $\lambda_{\mathrm{limit}}/\lambda_{cr}$
-against $a/\text{span}$. Bruno, Sassone & Venuti (2016) report amplitudes
-from about span/10 000 to span/300 in use. They note that the Chinese code
-JGJ 61-2003 limits construction imperfections to span/300, and that there is
-no agreed rule for combining modes into the decisive shape (also Bulenda &
-Knippers 2001). The dialog starts with span/1000, span/500, span/300 and
-span/200.
+component is 1, and $a$ is the amplitude. Both signs of $a$ are analysed, and
+the lower limit load is retained. The result is presented as
+$\lambda_{\mathrm{limit}}/\lambda_{cr}$ versus $a/\text{span}$. Bruno,
+Sassone & Venuti (2016) report amplitudes in practical use from about
+span/10 000 to span/300. They note that the Chinese code JGJ 61-2003 limits
+construction imperfections to span/300, and that there is no agreed rule for
+combining modes into the decisive imperfection shape (see also Bulenda &
+Knippers 2001). The default amplitudes in the dialog are span/1000,
+span/500, span/300 and span/200.
 
 **Local modes and the first step.** The first buckling mode of a geodesic
-dome is often a dimple at a single five-valent hub, such as the crown. Then
-the useful measure of $a$ is the local rise of that hub above its
-neighbours, not the span. In the 6V, $R$ = 15 m case study the crown stands
-0.198 m above its five neighbours, so span/300 (100 mm) and span/200
-(150 mm) flatten most of it. The crown then snaps through at a very low
-load, like a shallow von Mises truss. Such a snap can lie within a
-millimetre of the start of the path. An imperfect run therefore starts with
-a first arc length of $2\times10^{-5}$ times the length scale (0.3 mm for
-$R$ = 15 m), and the step then grows to its usual size. A nominal first step
-(about 0.3 m here) jumps over the snap and finds the later load maximum of
+dome is often a dimple at a single five-valent hub, such as the crown. In that
+case, the relevant measure of $a$ is the local rise of that hub above its
+neighbours, not the span. In the 6V, $R$ = 15 m case study, the crown stands
+0.198 m above its five neighbours, so imperfections of span/300 (100 mm) and
+span/200 (150 mm) flatten most of this rise. The crown then snaps through at
+a very low load, in the manner of a shallow von Mises truss. Such a
+snap-through can occur within a millimetre of the start of the path. An
+analysis with an imperfect geometry therefore starts with a first arc length
+of $2\times10^{-5}$ times the length scale (0.3 mm for $R$ = 15 m), after
+which the step grows to its usual size. A nominal first step (about 0.3 m in
+this case) passes over the snap-through and finds the later load maximum of
 the inverted crown instead.
 
 ## 9. Modal analysis
 
-Undamped free vibration (Chopra 2023, Ch. 10 and 13):
+The modal analysis solves the undamped free-vibration problem (Chopra 2023,
+Ch. 10 and 13):
 
 $$
 \mathbf K\boldsymbol\phi_n = \omega_n^2\,\mathbf M\boldsymbol\phi_n, \qquad
@@ -404,17 +428,19 @@ f_n = \frac{\omega_n}{2\pi}, \qquad T_n = \frac{1}{f_n}, \qquad
 \boldsymbol\phi_n^T\mathbf M\boldsymbol\phi_n = 1 .
 $$
 
-**Mass.** Lumped by default: half of each strut's mass $\rho A L$ at each
-end, plus the cladding dead load $/g$, downward dead nodal loads $/g$, an
-optional share of the snow load and any added masses. The same mass acts in
-$x$, $y$ and $z$. The consistent bar mass is an option:
+**Mass.** The mass is lumped by default. Half of the mass $\rho A L$ of each
+strut is placed at each end node. The cladding dead load $/g$, the downward
+dead nodal loads $/g$, an optional share of the snow load and any added
+masses are included as well. The same mass acts in $x$, $y$ and $z$. A
+consistent bar mass matrix is available as an option:
 
 $$
 \mathbf m = \frac{\rho A L}{6}\begin{bmatrix} 2\mathbf I & \mathbf I \\ \mathbf I & 2\mathbf I\end{bmatrix} .
 $$
 
 **Participation.** With $\boldsymbol\iota_d$ equal to 1 at every free DOF in
-direction $d$ and 0 elsewhere:
+direction $d$ and 0 elsewhere, the participation factors and effective modal
+masses are
 
 $$
 \Gamma_{nd} = \boldsymbol\phi_n^T\mathbf M\boldsymbol\iota_d, \qquad
@@ -422,13 +448,14 @@ M^{*}_{nd} = \Gamma_{nd}^2, \qquad
 \sum_{n} M^{*}_{nd} = \text{free mass in direction } d .
 $$
 
-The running sum shows how many modes reach 90 % of the mass. With a
-pre-stress the problem becomes
-$(\mathbf K + \mathbf K_g)\boldsymbol\phi = \omega^2\mathbf M\boldsymbol\phi$:
-compression lowers the frequencies, and the first one reaches zero at
-$\lambda_{cr}$. Each result checks $\boldsymbol\Phi^T\mathbf M\boldsymbol\Phi = \mathbf I$,
+The cumulative sum shows how many modes are required to reach 90 % of the
+mass. With a pre-stress, the problem becomes
+$(\mathbf K + \mathbf K_g)\boldsymbol\phi = \omega^2\mathbf M\boldsymbol\phi$.
+Compression lowers the frequencies, and the first frequency reaches zero at
+$\lambda_{cr}$. Each result is verified by checking
+$\boldsymbol\Phi^T\mathbf M\boldsymbol\Phi = \mathbf I$,
 $\boldsymbol\Phi^T\mathbf K\boldsymbol\Phi = \mathrm{diag}(\omega^2)$ and the
-eigen residual.
+residual of the eigenvalue equation.
 
 ## 10. Fabrication geometry
 
@@ -441,48 +468,55 @@ $$
 
 - The axial angle is the angle between a strut and the radius to its hub
   (Clinton 1971). The program computes it from the mesh vectors at both ends
-  and checks it against the closed form. For 2V the axial angles are
+  and verifies it against the closed form. For 2V, the axial angles are
   72.000° and 74.141°.
-- $o$ is the hub offset, the distance from the hub centre to the tube end.
-- The dihedral angle between two panels is $\delta = 180^\circ - \theta$,
-  where $\theta$ is the angle between their outward normals (a convex fold).
-  A re-entrant fold has $\delta = 180^\circ + \theta$.
-- Hub types group the nodes by location (interior, edge, base) and by the
-  order of the strut families around the hub. Panel types group the
-  triangles by the families of their sides.
+- $o$ is the hub offset, that is, the distance from the hub centre to the
+  tube end.
+- For a convex fold, the dihedral angle between two panels is
+  $\delta = 180^\circ - \theta$, where $\theta$ is the angle between their
+  outward normals. For a re-entrant fold, $\delta = 180^\circ + \theta$.
+- Hub types classify the nodes by location (interior, edge, base) and by the
+  sequence of strut families around the hub. Panel types classify the
+  triangles by the strut families of their sides.
 
 ## 11. Auto-sizing and parameter studies
 
-**Auto-sizing** is a fully stressed design on the strut families:
+**Auto-sizing** performs a fully stressed design over the strut families:
 
-1. analyse the current design and envelope the strength combinations;
-2. give each family the lightest catalogue section that carries its envelope
-   tension and compression at the target utilisation, with $KL/r \le 200$,
-   using the design wall (B4.2 factor) exactly as the final check does;
-3. if the deflection limit fails, step every family up one size and keep
-   that size as the family's lowest choice from then on;
-4. repeat until nothing changes. The run counts as converged only when the
-   final design meets the target utilisation and the deflection limit.
+1. The current design is analysed, and the envelope of the strength
+   combinations is formed.
+2. Each family is assigned the lightest catalogue section that carries its
+   envelope tension and compression at the target utilisation, with
+   $KL/r \le 200$. The design wall thickness (B4.2 factor) is used exactly
+   as in the final check.
+3. If the deflection limit is not met, every family is moved up by one
+   section size, and that size becomes the lowest permitted choice for the
+   family from then on.
+4. The procedure is repeated until no section changes. The run counts as
+   converged only when the final design meets the target utilisation and the
+   deflection limit.
 
-The force distribution of a triangulated dome hardly depends on the member
-sizes, so the loop converges in a few iterations. The result is a good
-design, not a proven optimum.
+The force distribution in a triangulated dome depends only weakly on the
+member sizes, so the loop converges within a few iterations. The result is a
+good design, not a proven optimum.
 
-**A parameter study** rebuilds the dome for every combination of frequency,
-radius and dome fraction, and runs the full analysis on each one (optionally
-with auto-sizing). It reports steel mass, mass per plan area, largest
-utilisation, $\lambda_{cr}$ and span/deflection.
+**A parameter study** regenerates the dome for every combination of
+frequency, radius and dome fraction and runs the full analysis on each
+(optionally with auto-sizing). It reports the steel mass, the mass per plan
+area, the largest utilisation, $\lambda_{cr}$ and the ratio span/deflection.
 
 ## 12. Independent check with OpenSees
 
-`geodome/opensees_bridge.py` writes the model as plain data (nodes, members,
-E, A, supports, the factored load vector, thermal strains, settlements and
-masses) and solves it again in OpenSees (McKenna, Scott & Fenves 2010)
-through OpenSeesPy (Zhu, McKenna & Scott 2018): `Truss` and `corotTruss`
-elements, `InitStrainMaterial` for temperature, `sp` constraints for
-settlement, `zeroLength` springs, `eigen` for modes and displacement control
-for the nonlinear path. OpenSees builds and solves everything else itself.
-The results and the limits of this check are in
+The module `geodome/opensees_bridge.py` exports the model as plain data:
+nodes, members, E, A, supports, the factored load vector, thermal strains,
+settlements and masses. It then solves the model a second time in OpenSees
+(McKenna, Scott & Fenves 2010) through OpenSeesPy (Zhu, McKenna & Scott
+2018). The OpenSees model uses `Truss` and `corotTruss` elements,
+`InitStrainMaterial` for temperature, `sp` constraints for settlement,
+`zeroLength` springs, `eigen` for the modes and displacement control for the
+nonlinear path.
+OpenSees itself performs all remaining assembly and solution steps. The
+results and the limitations of this check are reported in
 [VALIDATION.md](VALIDATION.md).
 
 ## 13. References
@@ -511,7 +545,7 @@ The results and the limits of this check are in
 - Crisfield, M. A. (1991). *Non-linear Finite Element Analysis of Solids and
   Structures, Volume 1: Essentials*. Wiley, Chichester.
 - Domerama (n.d.). *Chord factor charts*.
-  https://domerama.com/calculators/chord-charts (read 16 November 2026).
+  https://domerama.com/calculators/chord-charts (accessed 16 November 2026).
 - Gioncu, V. (1995). Buckling of reticulated shells: state-of-the-art.
   *International Journal of Space Structures* 10(1), 1-46.
   doi:10.1177/026635119501000101.
