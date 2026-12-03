@@ -427,7 +427,8 @@ def test_custom_truss_without_panels():
     assert len(t["members"]) == 24 and len(t["nodes"]) == 13
     assert sum(r["count"] for r in t["struts"]) == 24
     # families by length: A = ring 25.000 cm, B = crown spokes 25.080 cm,
-    # C = outer struts 31.600 cm (docs/VALIDATION.md)
+    # C = outer struts 31.600 cm, computed from the coordinates above
+    # (docs/VALIDATION.md Sec. 4.1 gives the geometry, not these lengths)
     lens = [round(r["length_mm"], 3) for r in t["struts"]]
     assert lens == [250.0, round(250.79872, 3), round(316.00240, 3)], lens
     assert [r["count"] for r in t["struts"]] == [6, 6, 12]

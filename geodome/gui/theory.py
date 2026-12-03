@@ -85,9 +85,12 @@ down and carry none). Snow can be unbalanced: 1.5 p on the half x &ge; 0 and
 0.5 p on x &lt; 0. That is a simple test pattern, not the ASCE 7-16
 curved-roof rule (Fig. 7.6-2).</li>
 <li>Wind W: p = qz G Cp, normal to the surface, with
-qz = 0.613 Kz Kzt Kd V^2 [Pa, V in m/s]. Cp follows a 7-point curve along
-the meridian: +0.8 at the windward base, &minus;1.0 at the crown and
-&minus;0.4 at the leeward base. This table is an illustrative simplification
+qz = 0.613 Kz Kzt Kd V^2 [Pa, V in m/s]. Cp is read from a 7-point table
+of the angle &theta; between the node normal and the upwind direction:
++0.8 at &theta; = 0, &minus;1.0 at 90 deg and &minus;0.4 at 180 deg. On a
+hemisphere these are the windward base, the crown and the leeward base. A
+shallower dome has its base above the equator, so its windward base has
+&theta; &gt; 0 and a lower Cp. This table is an illustrative simplification
 that follows the trend of the ASCE 7 domed-roof chart; it is not read from
 Fig. 27.3-2. The wind direction is the direction the wind blows towards,
 measured from +x (0 = wind from &minus;x). Each node takes
@@ -150,12 +153,16 @@ member checks do not apply.</p>
   kg  =  -  |                             |     geometric stiffness of a bar
          L  | -(I - c c^T)    (I - c c^T) |
 </pre>
-<p>N_ref are the member forces of the governing combination. The problem is
-solved as (&minus;Kg) &phi; = (1/&lambda;) K &phi;: the largest eigenvalue
-&mu; gives the smallest critical load factor &lambda;_cr = 1/&mu;. Springs
-add to K. &lambda;_cr is the bifurcation load factor of the perfect dome.
-Real domes are sensitive to imperfections, so the true limit load can be much
-lower (see Section 6). Reference: McGuire, Gallagher and Ziemian (2000),
+<p>N_ref are the member forces of one strength combination. The eigenproblem
+is solved for every strength combination, and the program reports the lowest
+critical load factor with its combination. That combination need not govern
+the member checks. When several combinations have a factor and the lowest is
+not under the governing one, a message says so. The problem is solved as
+(&minus;Kg) &phi; = (1/&lambda;) K &phi;: the largest eigenvalue &mu; gives
+the smallest critical load factor &lambda;_cr = 1/&mu;. Springs add to K.
+&lambda;_cr is the bifurcation load factor of the perfect dome. Real domes
+are sensitive to imperfections, so the true limit load can be much lower
+(see Section 6). Reference: McGuire, Gallagher and Ziemian (2000),
 Ch. 9.</p>
 
 <h2 id='nonlinear'><a name='nonlinear'></a>6 Geometrically nonlinear analysis</h2>
@@ -247,12 +254,12 @@ triangles by the families of their sides. A re-entrant fold has
 <h2 id='sizing'><a name='sizing'></a>9 Auto-sizing and parameter studies</h2>
 <p>Auto-sizing is a fully stressed design on the strut families. It analyses
 the dome, gives each family the lightest catalogue section that carries its
-envelope force at the target utilisation with KL/r &le; 200, and repeats. If
-the deflection limit fails, every family steps up one size and never goes
-below that size again. The result is a good
-design, not a proven optimum. A parameter study rebuilds the dome for each
-frequency, radius and dome fraction, and runs the full analysis on each
-one.</p>
+envelope force at the target utilisation with KL/r &le; 200, and repeats.
+When this selection changes no section but an enforced deflection limit
+still fails, every family steps up one size and never goes below that size
+again. The result is a good design, not a proven optimum. A parameter study
+rebuilds the dome for each frequency, radius and dome fraction, and runs the
+full analysis on each one.</p>
 
 <h2 id='vv'><a name='vv'></a>10 Verification and validation</h2>
 <ul>

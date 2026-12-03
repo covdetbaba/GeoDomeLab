@@ -4,10 +4,11 @@
 
 Uses the geodome package of this repository (two folders up). Writes its
 results to a JSON file next to the script unless a path is given."""
-"""Chapter 6 supplementary run: (1) crown rise over its five neighbours for 2V to 8V
-hemispheres (R = 15 m) against span/1000; (2) base-ring force under +30 C on the sized
-6V design for horizontal support stiffness from rigid down to the ring's own radial stiffness.
-Does not write into the repo."""
+"""Chapter 6 supplementary run: (1) crown rise over its five neighbours for the 2V, 4V,
+6V and 8V hemispheres (R = 15 m) against span/1000 and span/300, (2) base-ring force
+under +30 C on the sized 6V design for the horizontal support stiffness values rigid,
+5e7, 1e7, 5e6, 1e6 and 1e5 N/m and the ring's own radial stiffness.
+Writes only its JSON file, next to the script (git-ignored) unless a path is given."""
 import sys, copy, json, math
 import numpy as np
 import os

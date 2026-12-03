@@ -612,9 +612,11 @@ class LoadPanel(QtWidgets.QWidget):
         wf.addRow("", self.qz_label)
         lay.addWidget(self.wind_box)
         lay.addWidget(st.hint(
-            "qz = 0.613 Kz Kzt Kd V^2.  The pressure coefficient varies along "
-            "the meridian from +0.80 at the windward springing through -1.00 "
-            "at the crown to -0.40 leeward, applied normal to the surface."))
+            "qz = 0.613 Kz Kzt Kd V^2.  The pressure coefficient depends on "
+            "the angle between the node normal and the upwind direction: "
+            "+0.80 at 0 deg, -1.00 at 90 deg and -0.40 at 180 deg.  On a "
+            "hemisphere these are the windward base, the crown and the "
+            "leeward base.  The pressure acts normal to the surface."))
 
         # ---- self-straining load T -------------------------------------------
         tbox = QtWidgets.QGroupBox("Temperature and settlement (load T)")
@@ -833,9 +835,9 @@ class LoadPanel(QtWidgets.QWidget):
             self._support_nodes = [int(n) for n in g.base_nodes]
         self.no_faces_note.setVisible(g.n_faces == 0)
         self.node_hint.setText(
-            f"Nodes are numbered 0 to {g.n_nodes - 1}; the crown is node "
-            f"{g.crown_node}.  Tick 'Node numbers' in the Model view to see "
-            f"them.")
+            f"Nodes are numbered 0 to {g.n_nodes - 1}.  The crown is node "
+            f"{g.crown_node}.  Press Node # in the view bar of the Model "
+            f"view, or the N key in that view, to see them.")
 
     # ---- parsing ------------------------------------------------------------
     @staticmethod

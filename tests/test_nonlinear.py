@@ -438,9 +438,11 @@ def test_star_dome_limit_point_and_linear_buckling():
 
 def test_star_dome_symmetric_path_landmarks():
     """Displacement control on the crown follows the symmetric path: zero
-    load in the exact mirror state w = 4 cm, second maximum 8.8654e-3 EA
-    near 10.54 cm, failure where the crown displacement snaps back
-    (near 12.96 cm, docs/VALIDATION.md)."""
+    load in the exact mirror state w = 4 cm and the second maximum
+    8.8654e-3 EA near 10.54 cm (both in docs/VALIDATION.md Sec. 4.1.1).
+    Displacement control cannot pass a snap-back of the crown displacement,
+    so the run must stop at a failed step, with the largest crown
+    displacement between 12.90 and 13.00 cm."""
     m = _star_model()
     EA = float(m.EA()[0])
     r = nl.run_nonlinear(m, "P", method="displacement", stop_after_limit=None,

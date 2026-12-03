@@ -71,11 +71,18 @@ Convergence of a step needs both
     |r| <= tol * max(|lambda F_ref|, lambda_ref |F_ref|, |f_full|)
     |du_last| <= tol_disp * |Du|
 
-where ``lambda_ref`` is the largest |lambda| reached so far and ``f_full``
-the internal force vector including the support DOFs.  The two extra terms
-in the force scale only matter where the path crosses ``lambda = 0`` (the
-von Mises truss at ``w = h`` and ``w = 2h``) and keep the test meaningful
-there; elsewhere the criterion is ``|r| / |lambda F_ref| <= tol``.
+where ``lambda_ref`` is the largest |lambda| reached so far, ``F_ref`` and
+``r`` are taken on the free DOFs, and ``f_full`` is the internal force vector
+on all DOFs, the restrained DOFs included.  The two extra terms keep the test
+meaningful where the path crosses ``lambda = 0`` (the von Mises truss at
+``w = h`` and ``w = 2h``).  They also act elsewhere.  The free part of
+``f_full`` is ``lambda F_ref - r`` and its restrained part ``f_s`` is the
+force the members deliver to the supports, so
+``|f_full|^2 = |lambda F_ref - r|^2 + |f_s|^2``.  Near equilibrium
+``|f_full|`` is therefore larger than ``|lambda F_ref|`` whenever ``f_s`` is
+not zero.  The scale is then at least ``|f_full|``, and the force test is
+looser than ``|r| / |lambda F_ref| <= tol`` by at least the factor
+``|f_full| / |lambda F_ref|``.
 
 Stability indicators (every converged point)
 --------------------------------------------

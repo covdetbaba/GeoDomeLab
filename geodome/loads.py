@@ -20,7 +20,10 @@ frequency.
 
 The wind direction ``LoadSpec.wind_azimuth`` is the direction the wind blows
 *towards*, in degrees counter-clockwise from +x: 0 means wind from -x, so the
-windward springing (Cp = +0.80) is at x = -R.
+windward side is at negative x.  Cp = +0.80 acts where a node normal points
+straight upwind (theta = 0).  On a hemisphere that point lies on the base at
+x = -R.  A shallower dome has its base above the equator, so its windward
+base node has |x| < R, theta > 0 and a lower Cp.
 
 Explicit nodal loads (``LoadSpec.nodal_loads``: node, Fx, Fy, Fz, case) are
 added to the vector of their case (D, S, L or W).
@@ -100,9 +103,14 @@ def live_load(model):
 
 
 # -------------------------------------------------------------- wind load ---
-# Simplified external pressure coefficient for a domed roof, tabulated along
-# the meridian measured from the windward springing line.  theta = 0 deg is the
-# windward base, 90 deg the crown, 180 deg the leeward base.  The shape follows
+# Simplified external pressure coefficient for a domed roof, tabulated against
+# theta, the angle between a node normal and the upwind horizontal direction
+# (wind_pressure_coefficients below).  theta = 0 deg where the normal points
+# straight upwind, 90 deg where it is perpendicular to the wind (the crown and
+# the meridian across the wind), 180 deg where it points straight downwind.
+# On a hemisphere these are the windward base, the crown and the leeward base.
+# A shallower dome has its base above the equator, so its windward base has
+# theta > 0 and its leeward base theta < 180 deg.  The shape follows
 # the trend of ASCE 7 Figure 27.3-2 for a hemispherical dome and is documented
 # in the report as a deliberate simplification: positive pressure over the
 # lower windward face, strong suction over the crown, moderate suction leeward.

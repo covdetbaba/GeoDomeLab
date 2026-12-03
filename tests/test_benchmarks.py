@@ -505,7 +505,8 @@ def test_von_mises_preset_is_validation_case_F6():
 
 
 # =============================================================== star dome ===
-STAR_TABLE_CM = [   # docs/VALIDATION.md, star dome, nodes 1..13
+STAR_TABLE_CM = [   # star dome nodes 1..13 [cm], from the geometry that
+    #                   docs/VALIDATION.md Sec. 4.1 states in words
     (0.00000, 0.00000, 8.216), (25.00000, 0.00000, 6.216),
     (12.50000, 21.65064, 6.216), (-12.50000, 21.65064, 6.216),
     (-25.00000, 0.00000, 6.216), (-12.50000, -21.65064, 6.216),

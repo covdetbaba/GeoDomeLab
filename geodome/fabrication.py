@@ -129,11 +129,16 @@ Published values reproduced (tests/test_fabrication.py)
 -------------------------------------------------------
 2V chord factors 0.54653 / 0.61803 (Domerama chord-factor chart; closed
 forms 2 sin(15.8587 deg) and 2 sin 18 deg), 2V tangent angles 15.86 / 18 deg (Domerama), the 3V to 8V dome
-chord factors and strut counts of the Domerama chart ("method 1",
-icosahedral; 5 printed decimals to within one unit, 8 printed decimals to
-within 1e-8), the full-sphere counts, the regular icosahedron and
+chord factors, strut counts and face counts of the Domerama chart ("method 1",
+icosahedral), the full-sphere counts, the regular icosahedron and
 octahedron dihedral angles, and every value of the F8 hand calculation
-(validation/hand_calc_ext.py) to 1e-15 relative.
+(validation/hand_calc_ext.py) to 1e-15 relative.  For 3V to 6V every chord
+factor printed with 5 decimals is met to within half a unit of the last
+decimal, every one printed with 7 or 8 decimals to within one unit of the
+last decimal, and every count exactly.  For 7V and 8V, where the chart merges
+some lengths, every distinct strut length lies within 6e-5 of the nearest
+printed value, the most numerous length of each printed row within 1e-5,
+and the counts assigned to each printed row add up to the printed count.
 
 References
 ----------

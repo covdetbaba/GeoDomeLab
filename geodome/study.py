@@ -393,7 +393,10 @@ def parameter_study(base_model, frequencies, radii=None, fractions=None,
         (``optimize.auto_size(target_util, max_iter, enforce_deflection)``)
         before the final analysis.
     do_buckling : bool
-        Compute lambda_cr (one linear buckling eigensolve per point).
+        Compute lambda_cr.  ``run_analysis`` solves one linear buckling
+        eigenproblem (``n_buckling_modes=1``) per strength combination of each
+        point, and the row keeps the lowest factor (``lambda_cr``) and its
+        combination (``buckling_case``).
     progress : callable(fraction, message), optional
         Progress callback, as for ``run_analysis``.
     section : str, optional

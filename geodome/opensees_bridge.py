@@ -84,9 +84,13 @@ Running OpenSees
 :func:`run_opensees` uses ``openseespy`` in-process when it imports in the
 current interpreter, otherwise it runs ``geodome/_opensees_runner.py`` in an
 OpenSees interpreter as a subprocess (JSON in and out).  That interpreter is
-the environment variable ``GEODOME_OPENSEES_PYTHON`` if set, else the first
-existing of ``<conda base>/envs/opensees/python(.exe)`` (and the same under
-``~/anaconda3`` and ``~/miniconda3``).  :func:`write_openseespy_script`
+the first existing file of :func:`opensees_python_candidates`: the
+environment variable ``GEODOME_OPENSEES_PYTHON`` if set, then
+``envs/opensees/python.exe`` (Windows) or ``envs/opensees/bin/python`` under
+the conda base found from ``CONDA_EXE``, under the base prefix and the prefix
+of the running interpreter (and their conda base when that interpreter runs
+in ``<base>/envs/<name>``), and under ``~/anaconda3``, ``~/miniconda3`` and
+``~/miniforge3``.  :func:`write_openseespy_script`
 writes a standalone, readable OpenSeesPy script of any model that anyone
 can run with ``pip install openseespy``.
 

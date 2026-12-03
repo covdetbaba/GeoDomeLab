@@ -7,7 +7,7 @@ results to a JSON file next to the script unless a path is given."""
 """Chapter 6 supplementary run: perfect and imperfect limit loads of the auto-sized
 4V, 6V and 8V hemispheres (R = 15 m, case-study loads, LC2), with span-based and
 hub-scale (10 mm) amplitudes, and the member-strength load factor of each.
-Does not write into the repo."""
+Writes only its JSON file, next to the script (git-ignored) unless a path is given."""
 import sys, json, time
 import numpy as np
 import os

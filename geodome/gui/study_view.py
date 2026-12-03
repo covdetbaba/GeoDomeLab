@@ -393,7 +393,9 @@ class StudyDialog(QtWidgets.QDialog):
         self.buckling = QtWidgets.QCheckBox(
             "Compute the buckling factor lambda_cr")
         self.buckling.setChecked(True)
-        self.buckling.setToolTip("One linear buckling eigenanalysis per dome.")
+        self.buckling.setToolTip(
+            "One linear buckling eigenanalysis per strength combination of "
+            "each dome.  The table shows the lowest factor.")
         lay.addWidget(self.buckling)
 
         if design_note:
