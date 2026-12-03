@@ -8,7 +8,7 @@
 
 GeoDomeLab is a Python program with a Qt graphical user interface (GUI) for
 single-layer geodesic domes and other pin-jointed space trusses. The user
-defines the dome (frequency, radius, cut height and supports), the tube
+defines the dome (frequency, radius, dome fraction and supports), the tube
 sections and the loads. The program generates the geometry, solves the
 structure by the direct stiffness method and checks every strut against
 AISC 360-16, the specification of the American Institute of Steel
@@ -45,18 +45,27 @@ where a list of its segments is also given. It can also be downloaded as
 
 ## Features
 
-- **Geometry.** Class I icosahedral domes from 1V to 10V are generated and
-  can be truncated at any ring of nodes. Any other space truss can be opened
-  from a model file or imported from comma-separated values (CSV) files.
+- **Geometry.** Class I icosahedral domes from 1V to 10V are generated. The
+  dome is truncated at the ring of nodes nearest to the requested dome
+  fraction (0.25 to 0.95 in the GUI). A level base ring is taken instead when
+  it lies no more than 0.06 R farther from the requested cut, where R is the
+  sphere radius. Rings that leave a free edge of radius below 0.25 R are not
+  used. Any other space truss can be opened from a model file or imported
+  from comma-separated values (CSV) files.
 - **Linear statics.** Three-dimensional trusses are analysed by the direct
   stiffness method. Pinned, roller, elastic (spring) and per-node supports
   are available.
 - **Loads.** Self-weight, cladding dead load, snow (balanced or unbalanced),
   live load, wind normal to the surface, and point and nodal loads. A uniform
   temperature change and support settlements form the self-straining load T.
-  The strength combinations of ASCE 7-16, the load standard of the American
-  Society of Civil Engineers (ASCE), are provided, and all of them are
-  editable.
+  Six default strength combinations (LC1 to LC6) follow basic combinations 1
+  to 5 of Section 2.3.1 of ASCE 7-16, the load standard of the American
+  Society of Civil Engineers (ASCE), for the loads D, S, L and W. The L terms
+  that ASCE 7-16 adds to combinations 3 and 4 are not included and must be
+  added by the user. A truss imported from CSV files starts instead with a set
+  that contains them. An unfactored service combination (SLS) is used for the
+  deflection check. Every factor is editable, rows can be added and removed,
+  and the table can be reset to the default set.
 - **Member design.** Every strut is checked for tension (AISC 360-16,
   Section D2) and compression (Section E3, with Section E7 for slender round
   hollow structural sections). The checks are enveloped over the strength
@@ -121,8 +130,16 @@ python run_geodome.py --batch 6 15 0.5 out   # analyse a dome, write all results
 python run_geodome.py --help
 ```
 
-The optional OpenSees cross-check requires `pip install openseespy`
-(or `pip install -e ".[opensees]"`).
+The option `--batch` analyses a dome of the given frequency, radius and dome
+fraction with the default sections, loads and combinations: linear statics of
+every combination, the member checks and linear buckling. It writes the CSV
+tables, a text summary, the PNG figures and the HTML report to the given
+folder. It does not run the nonlinear, modal or fabrication analyses.
+
+The optional OpenSees cross-check requires openseespy, either in the current
+Python environment (`pip install openseespy`, or `pip install -e ".[opensees]"`)
+or in a separate Python interpreter, as described in
+[Section 1 of the user guide](docs/USER_GUIDE.md#1-install-and-start).
 
 The user guide is provided in [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
 
@@ -137,24 +154,26 @@ python run_all_checks.py
 ```
 
 The script prints one line per step followed by a summary table. It exits
-with code 0 only when every step passes. Qt runs offscreen, so no window
-opens. The run of 16 November 2026 (Windows, Python 3.13) gave the following
-results:
+with code 0 when every step passes or is skipped, and with code 1 otherwise.
+Qt runs offscreen, so no window opens. The run of 2 December 2026 (Windows,
+Python 3.13), on the code of the v2.0.0 release, gave the following results:
 
 | Step | Result |
 |---|---|
-| Unit and GUI tests (17 files) | 322 of 322 pass, 1 skipped |
+| Unit and GUI tests (17 files) | 332 of 332 pass, 1 skipped |
 | Verification suite (`run_geodome.py --verify`) | 75 of 75 pass |
 | Hand calculation, Models A and B (`validation/run_validation.py`) | 80 of 80 pass |
 | Hand-calculation file F1-F10, internal checks (`validation/hand_calc_ext.py`) | 120 of 120 pass |
 | Program versus hand calculation F1-F10 (`validation/run_validation_ext.py`) | 422 of 422 pass |
 | OpenSees cross-check, quick set (`validation/opensees_crosscheck.py --quick`) | 486 of 486 pass |
-| **Overall** | **PASS, 1505 of 1505 checks** |
+| **Overall** | **PASS, 1515 of 1515 checks** |
 
 The skipped test compares two ways of running OpenSees and requires both of
-them. When OpenSees is not installed, the OpenSees steps are reported as
-skipped, not as failed. The same command runs on GitHub Actions for every
-push, on Ubuntu and Windows with Python 3.11 and 3.12.
+them. When OpenSees is not found, the cross-check step is reported as skipped,
+and the tests in `tests/test_opensees.py` that require OpenSees are counted
+as skipped tests. Neither is counted as a failure. The same command runs on
+GitHub Actions for every push, on Ubuntu and Windows with Python 3.11 and
+3.12.
 
 ## Validation summary
 
@@ -166,9 +185,9 @@ run reported above.
 |---|---|---|---|
 | Built-in verification suite | Closed-form bars and tripod, published chord factors, Euler and Maxwell counts, method of sections, membrane theory, identities | 75 | Closed forms 2.4e-16 (relative), membrane theory 2.6 % (an approximation, with a tolerance of 5 %) |
 | Linear statics of two small domes, Models A and B | Hand calculation (`validation/hand_calc.py`) | 80 | 1.2e-13 % |
-| Temperature, settlement, springs, force method, von Mises path, frequencies, 2V angles, wind field, AISC E3/E7/B4.2 strength (F1-F10) | Hand calculation (`validation/hand_calc_ext.py`), which does not import the program | 422 | Linear 1.2e-13, modal 7.0e-16, nonlinear path 4.9e-10 (relative) |
+| Temperature, settlement, springs, force method, von Mises path, frequencies, 2V angles, wind field, AISC E3/E7/B4.2 strength (F1-F10) | Hand calculation (`validation/hand_calc_ext.py`), which does not import the program | 422 | Linear 1.2e-13, modal 7.0e-16, nonlinear 4.9e-10 (relative) |
 | 24-member star dome snap-through | Greco & Venturini (2006), Iu & Bradford (2012) | First limit point and first zero-load state | Limit point at 0.768 cm (published: near 0.75 cm), zero load at 1.88 cm with node 2 displaced 0.116 cm upward (published: about 19 mm and 1.16 mm) |
-| von Mises two-bar truss | Exact closed form derived in this work (the problem of Pecknold et al. 1985) | Part of F6 | 4.9e-10 along the path |
+| von Mises two-bar truss | Exact closed form derived in this work (the problem of Pecknold et al. 1985) | Part of F6 | 2.8e-15 relative to P* over the 63 traced points of the path, 4.9e-10 for the apex deflection at the refined limit point |
 | Chord factors 2V to 8V | The Domerama chord-factor chart (2V to 8V) and the closed forms for 2V | 2V and 4V in the suite, 2V to 8V in the tests | 2V to 6V within the printed decimals. For 7V and 8V, the largest group of each printed row agrees within 1e-5 (maximum 8.5e-6), and the smaller groups that the chart merges agree within 6e-5 (maximum 4.7e-5) |
 | Statics, modes and nonlinear paths of 1V to 8V domes and benchmarks | OpenSees 3.8.0 (`corotTruss`, `eigen`) | 1069 | Statics 2.19e-13, frequencies 2.72e-13, nonlinear λ 4.14e-11 (normwise, 4.38e-11 pointwise) |
 
@@ -177,9 +196,10 @@ members, E and A, supports, the factored load vector, thermal strains,
 settlements and masses. The OpenSees cross-check does not test the load
 generation, the AISC checks or λ_cr. The hand calculations cover the
 dead, snow and wind load generation (Models A and B, F9), the AISC checks
-(Model A, F10) and λ_cr (Model A). The unbalanced snow pattern and the
-default combination factors are checked by unit tests only. The table of
-wind pressure coefficients (Cp) is an illustrative simplification.
+(Model A, F10) and λ_cr (Model A and the von Mises two-bar truss of F6). The
+unbalanced snow pattern and the default combination factors are checked by
+unit tests only. The table of wind pressure coefficients (Cp) is an
+illustrative simplification.
 
 ## Examples
 
@@ -233,10 +253,11 @@ GeoDomeLab/
 │   ├── postprocess.py, plotting.py, report.py, verification.py, units.py
 │   ├── __main__.py           python -m geodome
 │   └── gui/                  Qt window and its add-on views
-├── examples/                 worked example, model files, CSV example
+├── examples/                 worked example, model files, CSV example, supplementary scripts for the final report
 ├── validation/               hand calculations, comparisons, OpenSees cross-check
 │   └── output/               the comparison tables (Markdown and CSV)
 ├── tests/                    unit and GUI tests (run alone or with pytest)
+├── web/                      browser version (Streamlit application, GitHub Pages build script)
 ├── docs/                     user guide, validation, theory, images
 ├── .github/workflows/ci.yml  GitHub Actions
 ├── CITATION.cff

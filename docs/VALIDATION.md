@@ -8,7 +8,8 @@ GeoDomeLab is checked by five methods:
    solutions and published values. The remaining checks are identities
    (equilibrium, energy, symmetry), which test consistency but not accuracy.
 2. **Unit and graphical user interface (GUI) tests.** The test suite comprises
-   322 tests in 17 files.
+   332 tests in 17 files, and 1 further test that is skipped unless both
+   OpenSees execution modes are available.
 3. **Hand calculations.** Two small domes are solved by hand (80
    comparisons). Ten further cases, F1 to F10 (422 comparisons), come from a
    hand-calculation file that does not import the program.
@@ -18,14 +19,17 @@ GeoDomeLab is checked by five methods:
    element program (1069 comparisons).
 
 Every number on this page is taken from the output files in
-`validation/output/` and from a run of `python run_all_checks.py` on
-16 November 2026 (Windows, Python 3.13, PyQt6 6.9, OpenSees 3.8.0 through a
-separate interpreter). The six GUI test files also pass with PyQt5 5.15
-(Python 3.11) and with PySide6 6.9 (Python 3.13) in local runs on the same
-day. Under PySide6, one memory check is skipped, because PySide does not
-release a closed main window until the process ends. Two earlier runs on the
-same day used an older state of the code (286 tests at that time, before
-cases F9 and F10 were added):
+`validation/output/` and from runs of `python run_all_checks.py` on
+16 November 2026 and on 2 December 2026 (Windows, Python 3.13, PyQt6 6.9,
+OpenSees 3.8.0 through a separate interpreter). The run of 2 December 2026
+used the code of the v2.0.0 release, which contains ten more GUI tests than
+the code of the run of 16 November 2026. The test counts and the run table
+below are those of 2 December 2026. The six GUI test files also pass with
+PyQt5 5.15 (Python 3.11) and with PySide6 6.9 (Python 3.13) in local runs on
+16 November 2026. Under PySide6, one memory check is skipped, because PySide
+does not release a closed main window until the process ends. Two earlier
+runs on 16 November 2026 used an older state of the code (286 tests at that
+time, before cases F9 and F10 were added):
 
 - Windows, Python 3.10 with PyQt5 5.15: all 286 tests of that version pass,
   and the verification and hand-calculation steps pass.
@@ -43,9 +47,11 @@ python run_all_checks.py
 
 The script runs each step of the table below in a separate process, with Qt
 in offscreen mode, and prints a single summary table. It exits with code 0
-only when every step passes. Steps that require OpenSees are skipped, not
-failed, when OpenSees is not available. The OpenSees step runs the quick set
-and writes its report to a temporary folder, so the full report in
+when every step passes or is skipped, and with code 1 otherwise. When
+OpenSees is not found, the cross-check step is reported as skipped, and the
+tests in `tests/test_opensees.py` that require OpenSees are counted as
+skipped tests. Neither is counted as a failure. The OpenSees step runs the
+quick set and writes its report to a temporary folder, so the full report in
 `validation/output` remains unchanged. GitHub Actions runs the same command
 on every push (`.github/workflows/ci.yml`).
 
@@ -55,17 +61,19 @@ at a time. `--only TEXT` runs only the steps that match TEXT.
 OpenSees matrix and rewrites its report. `--verbose` prints the output of
 every step.
 
-The run on 16 November 2026 gave the following results:
+The run on 2 December 2026 gave the following results. The full OpenSees
+set is not part of this run. Its result is taken from the report in
+`validation/output`:
 
 | Step | Command | Result |
 |---|---|---|
-| Unit and GUI tests | `python tests/test_*.py` (each file) | 322 of 322 pass, 1 skipped |
+| Unit and GUI tests | `python tests/test_*.py` (each file) | 332 of 332 pass, 1 skipped |
 | Built-in verification | `python run_geodome.py --verify` | 75 of 75 pass |
 | Models A and B | `python validation/run_validation.py` | 80 of 80 pass |
 | Hand-calculation file F1 to F10, internal checks | `python validation/hand_calc_ext.py` | 120 of 120 pass, 290 reference values |
 | Program versus F1 to F10 | `python validation/run_validation_ext.py` | 422 of 422 pass, all 290 reference values used |
 | OpenSees, quick set | `python validation/opensees_crosscheck.py --quick` | 486 of 486 pass |
-| OpenSees, full set | `python validation/opensees_crosscheck.py` | 1069 of 1069 pass (report in `validation/output`, generated on the same day) |
+| OpenSees, full set | `python validation/opensees_crosscheck.py` | 1069 of 1069 pass (report in `validation/output`, generated on 16 November 2026) |
 
 The skipped test compares the in-process and subprocess modes of running
 OpenSees, and it requires both modes on the same computer.
@@ -81,7 +89,7 @@ in `geodome/verification.py`.
 | Group | Checks | Quantities compared | Largest difference |
 |---|---|---|---|
 | Closed-form truss solutions | 8 | Single bar, tripod and two-bar node: displacements, bar forces and reactions | 2.4e-16 (relative) |
-| Geodesic geometry | 33 | 2V and 4V chord factors versus the published tables. Vertex and strut counts of 1V to 6V spheres, and Euler's formula V − E + F = 2. Maxwell's count m − (3n − 6) = 0 for closed spheres. Absence of zero-energy modes in the supported structure. Surface area and crown height of 4V and 8V hemispheres | Chord factors 1.6e-6 (tolerance 2e-5). Faceted surface area 1.9 % below that of the sphere (tolerance 3 %) |
+| Geodesic geometry | 33 | 2V and 4V chord factors versus the published tables. Vertex and strut counts of the 1V, 2V, 3V, 4V and 6V spheres, and Euler's formula V − E + F = 2. Maxwell's count m − (3n − 6) = 0 for closed spheres. Absence of zero-energy modes in the supported structure. Surface area and crown height of 4V and 8V hemispheres | Chord factors 1.8e-5 relative, 4.6e-6 absolute (tolerance 2e-5 relative). Faceted surface area 1.9 % below that of the sphere (tolerance 3 %) |
 | Section and code checks | 6 | Area, moment of inertia and radius of gyration of a circular hollow section (CHS). Elastic and inelastic branches of AISC (American Institute of Steel Construction) Section E3 and the Euler load, with E, Fy, D and t entered directly (not taken from the program's material or section data) | 0 |
 | Global behaviour | 28 | Equilibrium residual, strain-energy identity and load/reaction balance for every combination. Five-fold symmetry. Free bodies cut at three heights (method of sections). Membrane theory n_φ = pR/2 at three heights. Sign of the hoop force along the meridian. Stiffening with increasing geodesic frequency. Scaling of the buckling eigenvalue | Equilibrium residual 6.4e-15, energy identity 1.1e-15, symmetry 6.9e-15, load/reaction balance 3.5e-10 (tolerance 1e-6). Membrane theory 2.6 % (tolerance 5 %, because the faceted truss is not a smooth shell) |
 
@@ -123,11 +131,11 @@ exception raised inside a Qt slot.
 | `test_report_extras.py` | 14 | HTML report sections for nonlinear, modal, fabrication and study results. Absence of not-a-number (NaN) text for a custom truss |
 | `test_gui_generate.py` | 2 | Generate dome from 1V to 10V, with increasing and decreasing frequency steps |
 | `test_gui_inputs.py` | 27 | Examples, custom models, supports, loads, CSV import, save and open, mechanism and file-check messages, file actions while busy, small screen size, and a check that the mouse wheel never edits an unfocused input box |
-| `test_gui_analysis.py` | 15 | The integrated window: menus and tabs, examples, 6V analysis, nonlinear analysis, modal analysis, fabrication, parameter study, validation without OpenSees, the script export menu entry, clearing of results after input changes, HTML and DXF export, save and open |
+| `test_gui_analysis.py` | 25 | The integrated window: menus and tabs, examples, 6V analysis, nonlinear analysis, modal analysis, fabrication, parameter study, validation without OpenSees, the script export menu entry, clearing of results after input changes, HTML and DXF export, save and open. The interactive 3D viewer: the legend column, picking of members and nodes and its link with the Members and Nodes tables, wheel zoom and pan, keyboard control, the view bar and the Find box, retention of the camera on redraw, and the Modes and Nonlinear views |
 | `test_gui_nonlinear.py` | 7 | Nonlinear view, path scrubbing, imperfection study, display of failed imperfection signs |
 | `test_gui_modal_fab.py` | 16 | Modes view and animation, Fabrication tab, DXF menu |
 | `test_gui_study_validation.py` | 11 | Study view, Validation menu with and without OpenSees |
-| **Total** | **322 + 1 skipped** | |
+| **Total** | **332 + 1 skipped** | |
 
 ## 3. Hand calculations
 
@@ -183,7 +191,7 @@ computed before the program is loaded.
 | F6 | von Mises two-bar truss | The exact path P(w), both limit points, the snap-through target, the linearised λ_cr and the sway root |
 | F7 | Model A natural frequencies | Crown frequencies and effective masses, with and without the dead load included as mass |
 | F8 | 2V geodesic geometry | Chord factors, axial, bevel, dihedral and face angles, areas and counts. Chord factors are also compared with the printed values of the Domerama chord-factor chart |
-| F9 | Wind on Model B | qz = 0.613 Kz Kzt Kd V², Cp of every node along the meridian, and the nodal forces −qz G Cp A n and their resultant, with the default wind data. This case checks the implementation of the wind field. The 7-point Cp table itself is an illustrative simplification, not Fig. 27.3-2 of ASCE 7-16 (American Society of Civil Engineers) |
+| F9 | Wind on Model B | qz = 0.613 Kz Kzt Kd V², Cp of every node at the angle θ between its normal and the upwind horizontal direction, and the nodal forces −qz G Cp A n and their resultant, with the default wind data. This case checks the implementation of the wind field. The 7-point Cp table itself is an illustrative simplification, not Fig. 27.3-2 of ASCE 7-16 (American Society of Civil Engineers) |
 | F10 | AISC 360-16 strength of round hollow structural sections (HSS) | The inelastic E3 branch (CHS 88.9 x 4.0, L = 2 m: φPn = 239.578 kN), the B4.2 design wall thickness 0.93 t applied through a model (223.996 kN, tension 309.095 kN), the E7 effective area of a slender wall (D 323.9 x 4.0, L = 3 m: Ae/Ag = 0.93871, φPn = 1112.935 kN) and the 0.45 E/Fy scope limit (φPn = 0) |
 
 `validation/run_validation_ext.py` runs each case through the standard
@@ -308,8 +316,10 @@ Ghaboussi & Healey 1985):
 
 GeoDomeLab traces the complete path with the arc-length method, through the
 limit point, along the unstable branch and onto the inverted stable branch.
-Every traced point is compared with P(w) (case F6, 32 rows, largest
-difference 4.9e-10 on the path). The limit load is P* = 10.24 kN at
+Every traced point is compared with P(w). Over the 63 traced points, the
+largest difference is 2.8e-15 relative to P*. Case F6 comprises 32 rows, and
+its largest difference, 4.9e-10, is that of the apex deflection at the
+refined limit point. The limit load is P* = 10.24 kN at
 w* = 52.86 mm, and λ_cr = 5.33. The linear buckling factor therefore
 overestimates the snap-through load by a factor of 5.2. The OpenSees
 `corotTruss` element gives the same path (difference from the closed form
@@ -334,8 +344,11 @@ accessed on 16 November 2026), which gives five decimal places.
 - 3V to 8V: `tests/test_fabrication.py` checks every chord factor and strut
   count against the Domerama chord-factor chart. The values for 2V to 6V
   agree within the printed decimals. The chart for 7V and 8V rounds or merges
-  some lengths, so for these frequencies each length is matched to the
-  nearest printed value within 1e-5.
+  some lengths. For these frequencies, each distinct strut length is assigned
+  to the nearest printed value and lies within 6e-5 of it (maximum 4.7e-5).
+  The most numerous length of each printed row lies within 1e-5 of the
+  printed value (maximum 8.5e-6), and the strut counts assigned to each
+  printed row add up to the printed count.
 - Full spheres have 10ν² + 2 nodes, 30ν² struts and 20ν² faces, with 12 hubs
   of 5 struts and all remaining hubs of 6 struts.
 
@@ -384,8 +397,11 @@ the modal assurance criterion (MAC).
 | Exported OpenSeesPy scripts: static, modal, nonlinear | 3 | 5 | 6.3e-15 (static), 9.9e-13 (nonlinear residual) | 1e-8 |
 | **Total** | **83** | **1069** | | |
 
-Static and modal differences are normwise relative differences (the largest
-error divided by the largest value). Repeated-frequency mode pairs are
+Static differences are normwise relative differences (the largest
+error divided by the largest value). For member forces, the scale is at
+least the fully restrained thermal force, and for reactions it is at least
+the largest applied load. Natural frequencies are compared pointwise,
+as |f_GDL − f_OS| / f_GDL. Repeated-frequency mode pairs are
 compared as subspaces, because any rotation of a repeated pair is an equally
 valid pair. For the nonlinear paths, OpenSees is driven to every GeoDomeLab
 state by displacement control. Where the path snaps back, control switches to
@@ -403,7 +419,7 @@ hand-calculation files. The following items are not checked by a hand
 calculation: the unbalanced snow pattern and the default combination factors
 (unit tests only), and the Cp table itself (an illustrative simplification).
 The AISC member checks (checked by hand in Model A and F10), the linear
-buckling eigenvalue (OpenSees has no linear buckling analysis) and the
+buckling eigenvalue (OpenSees has no built-in linear buckling analysis) and the
 fabrication geometry are not covered by OpenSees.
 
 **Execution.** OpenSees runs in-process when `import openseespy.opensees`
@@ -435,9 +451,12 @@ The report is written to `validation/output/opensees_crosscheck.md` and
 | A validation model opened in the window | `python validation/open_validation_in_gui.py B1` | The GUI |
 | Example self-checks | `python -m geodome.benchmarks` | On screen |
 
-In the GUI window, the commands Validation > Run hand-calculation validation
-and Run OpenSees cross-check display the same comparisons in the Validation
-tab without rewriting the files.
+In the GUI window, the command Validation > Run hand-calculation validation
+displays the comparisons of `validation/run_validation.py` and
+`validation/run_validation_ext.py` in the Validation tab without rewriting
+the files. The command Run OpenSees cross-check runs only the quick set
+(486 comparisons) and displays it in the same tab, also without rewriting
+the files.
 
 ## 7. Limitations of the validation
 
@@ -445,12 +464,12 @@ tab without rewriting the files.
   numerical results was found. The assessment of linear statics for domes
   therefore rests on the hand calculations (Models A and B, F2, F3, F7), the
   built-in identities and the OpenSees cross-check.
-- The wind pressure coefficient along the meridian is a simplified curve that
-  follows the trend of the ASCE 7 domed-roof chart. It is not the full code
+- The wind pressure coefficient is taken from a simplified 7-point curve,
+  which follows the trend of the ASCE 7 domed-roof chart. It is not the full code
   procedure, and F9 checks only that the program applies it as documented.
-  The lumping of the wind pressure along vertex normals gives a resultant
-  5.1 % lower than the exact resultant at 2V, 1.4 % lower at 4V and 0.6 %
-  lower at 6V.
+  For a hemisphere, the lumping of the wind pressure along vertex normals
+  gives a resultant 5.1 % lower than the exact resultant at 2V, 1.4 % lower
+  at 4V and 0.6 % lower at 6V.
 - The unbalanced snow pattern (1.5 p on x ≥ 0, 0.5 p on x < 0) is a simple
   test pattern, not the curved-roof provision of ASCE 7-16.
 - The member checks follow AISC 360 (steel). They do not apply to aluminium,

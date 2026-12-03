@@ -56,9 +56,12 @@ window is closed.
 At start-up the window shows a 4V geodesic dome with a radius of 12 m. This
 dome is already generated, so an analysis can be run immediately.
 
-The OpenSees cross-check is optional. It requires `pip install openseespy`,
-or a separate Python interpreter with openseespy, named in the environment
-variable `GEODOME_OPENSEES_PYTHON`.
+The OpenSees cross-check is optional. It requires openseespy in the current
+Python environment (`pip install openseespy`) or a separate Python interpreter
+with openseespy. The program first tries the interpreter named in the
+environment variable `GEODOME_OPENSEES_PYTHON` and then the interpreter of a
+conda environment named `opensees` (under the conda installation in use or
+under `~/anaconda3`, `~/miniconda3` or `~/miniforge3`).
 
 ## 2. Units
 
@@ -132,13 +135,22 @@ Results always correspond to the inputs that produced them. A change of
 section, material or supports, or an auto-size run, clears the results,
 including the modal and nonlinear results. The analysis must then be run
 again with F9. A change in the Loads or Design tab takes effect at the next
-run, and the status bar states this. When the supports cannot hold the
-structure (a mechanism), the analysis stops with a message that identifies
-what is free to move.
+run. When results are shown, the status bar states this after an edit of the
+dead, snow or live pressure, the crown point load, the wind speed or
+direction, the temperature change, the self-weight, unbalanced-snow or wind
+check box, or the settlement or nodal-load table. An edit of Kz, Kzt, Kd or
+G, of the combination table or of the Design tab produces no such message.
+When the supports cannot hold the structure (a mechanism), the analysis
+stops with a message. The message names a node and a direction when the
+supports stop every rigid-body motion but that node has no stiffness in that
+direction. Otherwise it states the number of rigid-body motions that the
+supports do not stop, that the stiffness matrix is singular, or that the
+loads cannot be carried.
 
 The window can be reduced to about 1090 x 640 pixels, so it fits a
-1366 x 768 screen. The input tabs and the Nonlinear view scroll when they
-need more room. In a narrow window, the buttons of the 3D view bar that do
+1366 x 768 screen. The Geometry, Loads and Design tabs and the Nonlinear view
+scroll when they need more room. In the Sections tab, only the table of strut
+families scrolls. In a narrow window, the buttons of the 3D view bar that do
 not fit are moved into its >> menu.
 
 ## <a id="4-your-first-analysis-step-by-step"></a>4. Worked example of a first analysis
@@ -168,7 +180,10 @@ This example analyses a 6V hemisphere of 15 m radius (30 m span).
 7. Press **Auto-size** (F10) to determine lighter sections. The Auto-sizing
    tab shows each iteration and the corresponding mass.
 8. Press **Export report** (Ctrl+R) to write a single HyperText Markup
-   Language (HTML) file that contains every table and figure.
+   Language (HTML) file. It contains the calculation summary and the standard
+   figures. Of the member and reaction tables, it lists the twenty most highly
+   utilised struts and at most 40 support reactions of the governing
+   combination.
 
 The entry Examples > Case study - 6V dome, 30 m span loads the same model in
 a single step. This example uses its own combination list (LC1 to LC4 and
@@ -188,9 +203,13 @@ whereas the default list, which includes 1.2D + 1.6S + 0.5W, gives 0.103.
 | Generate dome | Builds the geodesic dome from these inputs (F5). |
 
 The requested cut is snapped to the nearest ring of actual nodes, so the base
-ring is always a closed polygon. Even frequencies have an equator ring. Odd
+ring is always a closed polygon. A level base ring is taken instead when it
+lies no more than 0.06 R farther from the requested cut, where R is the
+sphere radius. Even frequencies have an equator ring. Odd
 frequencies have none, and a cut near 0.50 is therefore shifted noticeably.
-The Log reports the fraction that was used.
+The Generated geometry box shows the fraction that was used. When this
+fraction differs from the requested value by more than 0.02, the Log also
+reports both values.
 
 The support types are the following:
 
@@ -208,8 +227,9 @@ below it lists each strut family with its length, chord factor and count.
 
 **Custom trusses.** A model that is not a geodesic dome (an example, a model
 file or a CSV import) is treated as a custom truss. A note at the top shows
-its name and size. The geodesic inputs are greyed out. Chord factors are
-shown as "-" when the nodes do not lie on a sphere. Generate dome or
+its name and size. The geodesic inputs are greyed out. In the strut family
+table, chord factors are shown as "n/a" when the nodes do not lie on a
+sphere. Generate dome or
 File > New returns to a geodesic dome.
 
 ### 5.2 Sections
@@ -233,7 +253,7 @@ number of design variables.
 | Wind | Basic wind speed V [m/s] (3-second gust), exposure Kz, topographic Kzt, directionality Kd, gust factor G and the wind direction [°]. The wind direction is the direction towards which the wind blows, measured from +x (0 = wind from −x). The line below shows qz and qz·G. Clear the check box of the group title to switch wind off. |
 | Temperature and settlement (load T) | Temperature change ΔT [°C] of every strut, positive (+) for heating. A settlement table lists node, ux, uy, uz [mm], with the buttons Add and Remove. Only supported nodes can move, and only in their supported directions. |
 | Nodal loads | Node, Fx, Fy, Fz [kN] along the global axes (z up) and the load case D, S, L or W to which the load belongs. |
-| Load combinations | Name and the factors on D, S, L, W and T. Tick Service to assign a row to the deflection check instead of the strength envelope. At least one row must remain a strength row. The buttons are Add, Remove and Reset to ASCE 7. Reset to ASCE 7 restores LC1 1.4D, LC2 1.2D + 1.6S, LC3 1.2D + 1.0W + 0.5S, LC4 0.9D + 1.0W, LC5 1.2D + 1.6S + 0.5W, LC6 1.2D + 1.6L + 0.5S and SLS 1.0D + 1.0S, from ASCE 7-16 Sec. 2.3.1. With a live load, ASCE 7 also adds 1.0L to combinations 3 and 4, and these rows must be added by the user. The Log names any load case that no strength combination uses. |
+| Load combinations | Name and the factors on D, S, L, W and T. Tick Service to assign a row to the deflection check instead of the strength envelope. The deflection check uses the first row so marked, or the first row of the table when none is marked. At least one row must remain a strength row. The buttons are Add, Remove and Reset to ASCE 7. Reset to ASCE 7 restores LC1 1.4D, LC2 1.2D + 1.6S, LC3 1.2D + 1.0W + 0.5S, LC4 0.9D + 1.0W, LC5 1.2D + 1.6S + 0.5W, LC6 1.2D + 1.6L + 0.5S and SLS 1.0D + 1.0S, from ASCE 7-16 Sec. 2.3.1. With a live load, ASCE 7 also adds 1.0L to combinations 3 and 4, and these rows must be added by the user. The Log names any load case that no strength combination uses. |
 
 Temperature and settlement together form the self-straining load T. They act
 only through the T factor of a combination. A factor of at least 1.0 on T
@@ -339,7 +359,8 @@ selected last. For a member, it shows the number, end nodes, family, length,
 chord factor, section, material, area and mass. After an analysis it also
 shows KL/r, the utilisation with its governing combination, the design
 strengths and the axial force in every combination. For a node, it shows the
-coordinates, the ring, the members that meet at the node and the support.
+coordinates, the ring, the number of members that meet at the node and the
+support type.
 After an analysis it also shows the displacement and, at a support, the
 reaction. Each view lists its own quantity first: the displacement in
 Deflected shape, N of the displayed case in Axial force, the utilisation in
@@ -394,7 +415,7 @@ Geometry tab and the CSV export list every family.
 | Save model | Ctrl+S | Saves every input as a .json model file. |
 | Import truss from CSV | | Reads a truss from CSV files (Section 16). |
 | Export results to CSV | | Writes the members, nodes, reactions, strut schedule, forces per case and the summary. |
-| Export figures (PNG) | | Writes the eight standard figures at 160 dpi. |
+| Export figures (PNG) | | Writes the standard figures at 160 dpi: eight figures, or seven when the results contain no buckling mode. |
 | Export HTML report | Ctrl+R | Writes one self-contained HTML calculation report. |
 | Export everything to a folder | | Writes the CSV files, the PNG figures, the HTML report and the model file. |
 | Export geometry to CAD (DXF) | | Writes the struts, panels and hubs for computer-aided design (CAD) software as an ASCII Drawing Exchange Format (DXF) file in metres. |
@@ -410,7 +431,7 @@ displays a description of what it checks.
 | Validation Model A - 1V pentagonal cap | 6 nodes, 10 struts, 3 free DOFs. Solved by hand in `validation/hand_calc.py`. |
 | Validation Model B - 1V dome on its lower ring | 11 nodes, 25 struts, 18 free DOFs. Solved by hand using five-fold symmetry. |
 | von Mises two-bar truss (snap-through) | Half span 2.5 m, rise 0.125 m. The nonlinear analysis shows the snap-through. |
-| 24-member shallow star dome (snap-through) | The classical benchmark of Greco & Venturini (2006) and Iu & Bradford (2012). The load factor is expressed as 10⁴ P/EA. |
+| 24-member shallow star dome (snap-through) | The classical star-dome benchmark of Hangai & Kawamata (1972), with the geometry given by Greco & Venturini (2006) and Iu & Bradford (2012). The load factor is expressed as 10⁴ P/EA. |
 | Planar three-bar truss - temperature and settlement | A statically indeterminate truss with ΔT = +30 °C and a 5 mm settlement, checked by the force method. |
 | Case study - 6V dome, 30 m span | The worked example: 6V hemisphere, R = 15 m, snow and wind. |
 
@@ -439,7 +460,7 @@ The View menu contains one entry per view tab, and Save current view as PNG.
 |---|---|---|
 | Run verification suite (75 checks) | F11 | Runs the closed-form, published and identity checks. The results appear in the result tab Verification. |
 | Run hand-calculation validation | | Compares Models A and B and cases F1 to F10 with the hand calculations. |
-| Run OpenSees cross-check | | Solves a set of models again in OpenSees and compares the results. The entry is greyed out when OpenSees is not found. |
+| Run OpenSees cross-check | | Solves a set of models again in OpenSees and compares the results. The entry is greyed out when OpenSees is not found or the `validation/` folder is missing. |
 | Export OpenSeesPy script | | Writes a standalone OpenSeesPy script of the current model. |
 | Open validation report (Markdown) folder | | Opens `validation/output`. |
 
@@ -512,8 +533,11 @@ and the lower limit load is retained.
 The sub-tab **Imperfection study** plots λ_limit/λ_cr against
 amplitude/span. The **Imperfection** result tab lists each amplitude, both
 signs, the first critical λ and the local rise that remains at the hub where
-the mode is largest (usually the crown). A positive amplitude always points
-in the direction in which the load acts. When an amplitude removes more than
+the mode is largest (usually the crown). A positive amplitude points in the
+direction in which the load acts, because each mode is oriented so that it
+does positive work with the reference load. A mode that is orthogonal to the
+load keeps the sign of the linear buckling analysis, in which the component
+of largest magnitude is +1. When an amplitude removes more than
 half of the rise of that hub above its neighbours, the Log reports this. In
 that case the limit load measures a local snap of that hub. The amplitude
 should then be judged against the rise of the hub or the strut length rather
@@ -572,12 +596,14 @@ material, supports, loads and design settings.
 | Radius values [m] | A single value keeps the radius fixed. Several values define a sweep. |
 | Dome fraction values | One value or several values, as above. A value of 0.5 gives a hemisphere. |
 | Auto-size the strut families of every dome | Fully stressed design for each dome, with the settings of the Design tab. This option is slower, but it compares economical designs. |
-| Compute the buckling factor λ_cr | One linear buckling analysis per dome. |
+| Compute the buckling factor λ_cr | Linear buckling analysis of every dome, with one eigenvalue analysis per strength combination. The lowest load factor is reported as λ_cr. |
 
 Without auto-sizing, every family of a dome is assigned a single section,
-which is the heaviest section of the current model. Settlements, nodal loads
-and custom supports are tied to node numbers, so they are not transferred to
-a rebuilt dome. The Log reports this.
+which is the heaviest section of the current model. Settlements and nodal
+loads are tied to node numbers, so they are not transferred to a rebuilt
+dome. The Log reports this. A model with custom per-node supports cannot be
+used for a study. The study does not start, and a message asks for pinned,
+roller or elastic supports.
 
 The **Study** view tab draws four charts against the parameter selected in
 "x axis": steel mass, largest utilisation, λ_cr and span/deflection. Filled
@@ -599,9 +625,10 @@ running.
   This run does not rewrite the files in `validation/output`.
 - **Run OpenSees cross-check** runs the quick set of
   `validation/opensees_crosscheck.py`. It requires openseespy in the current
-  Python environment or in the Python interpreter named by
-  `GEODOME_OPENSEES_PYTHON`. The OpenSees sub-tab shows one summary row per
-  section and the comparisons below it. Click a section to show only its
+  Python environment, in the Python interpreter named by
+  `GEODOME_OPENSEES_PYTHON` or in a conda environment named `opensees`. The
+  OpenSees sub-tab shows one summary row per section on the left and the
+  comparisons on the right. Click a section to show only its
   rows. Ctrl+click it to show every row again.
 - **Export OpenSeesPy script** writes a standalone script of the current
   model: linear static, modal (12 modes, lumped mass) or the nonlinear path
@@ -610,14 +637,17 @@ running.
 - **Open validation report (Markdown) folder** opens `validation/output`,
   which contains the full reports.
 
-These entries require the `validation/` folder of the repository. When this
-folder is missing, the entries are greyed out and carry a tooltip.
+The entries Run hand-calculation validation, Run OpenSees cross-check and
+Open validation report (Markdown) folder require the `validation/` folder of
+the repository. When this folder is missing, these entries are greyed out and
+carry a tooltip. Run verification suite and Export OpenSeesPy script do not
+require the folder.
 
 ## 14. Export: report, CSV, figures, CAD and OpenSees
 
 | Output | Command | Content |
 |---|---|---|
-| HTML report | File > Export HTML report (Ctrl+R) | One self-contained file: structure, loading, results, auto-sizing history, figures, solution checks and the verification suite. When the corresponding analyses have been run, the report also contains sections on the nonlinear analysis, the imperfection study, the modal analysis, the fabrication schedule and the parameter study. |
+| HTML report | File > Export HTML report (Ctrl+R) | One self-contained file: structure, loading, results, figures and solution checks. The auto-sizing history is included when the current results follow an auto-size run. The verification suite is included when it has been run in the session. The report also contains the fabrication schedule whenever the Fabrication tab can build it. When the corresponding analyses have been run, it also contains sections on the nonlinear analysis, the imperfection study, the modal analysis and the parameter study. |
 | CSV tables | File > Export results to CSV | `dome_members.csv`, `dome_nodes.csv`, `dome_reactions.csv`, `dome_strut_schedule.csv`, `dome_case_forces.csv`, `dome_summary.txt`. |
 | Figures | File > Export figures (PNG) | Model, loads, deflected shape, axial force, utilisation, buckling mode, strut chart, utilisation histogram. |
 | Everything | File > Export everything to a folder | All of the above and `dome_model.json`. |
@@ -843,8 +873,8 @@ options and the equations.
 | Auto-sizing stops below the target utilisation | The catalogue is discrete, and slender struts are governed by buckling. The Log names the family. |
 | Every strut exceeds 1.0 after auto-sizing | The heaviest section is insufficient. A higher frequency gives shorter struts, which buckle at higher loads. |
 | The nonlinear run stops before the limit point | Increase Maximum steps or Stop at λ, or use arc-length. Displacement control stops where the control displacement snaps back. |
-| Run OpenSees cross-check is greyed out | The program did not find openseespy. Run `pip install openseespy`, or set `GEODOME_OPENSEES_PYTHON` to a Python interpreter that has it. |
-| The Validation entries are greyed out | The `validation/` folder is missing. Run the program from a clone of the repository. |
+| Run OpenSees cross-check is greyed out | The program did not find openseespy, or the `validation/` folder is missing. Run `pip install openseespy`, set `GEODOME_OPENSEES_PYTHON` to a Python interpreter that has it, or create a conda environment named `opensees` with openseespy (Section 1). |
+| Three Validation entries are greyed out | The `validation/` folder is missing. Run hand-calculation validation, Run OpenSees cross-check and Open validation report (Markdown) folder require it. Run the program from a clone of the repository. |
 | `--demo` reports that the worked example was not found | `python -m geodome --demo` requires the `examples/` folder of the clone. Use an editable install (`pip install -e .`). |
 | Plots appear cramped | Drag the splitters between the inputs, the views and the tables. Close the details panel (its x button) or hide the legend (L) to give the 3D drawing more width. |
 | The 3D view does not respond to the keys | Click the drawing first so that it receives keyboard input. |

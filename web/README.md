@@ -75,11 +75,13 @@ so that the audience does not have to wait for it to resume.
 ## Rebuilding the GitHub Pages version
 
 The script `build_pages.py` writes a static site that runs the application
-with [stlite](https://github.com/whitphx/stlite) (Streamlit on Pyodide). Of
-the geodome package, it copies only the modules that the application imports,
-which it identifies from the import statements. It also copies
-`validation/hand_calc.py` and an `index.html` file that mounts the application
-with a pinned `@stlite/browser` version.
+with [stlite](https://github.com/whitphx/stlite) (Streamlit on Pyodide). The
+site contains the application file `web/streamlit_app.py`,
+`validation/hand_calc.py`, the `LICENSE` file and an empty `.nojekyll` file.
+Of the geodome package, it contains only `__init__.py`, the modules that the
+application imports and the modules that these import in turn. The script
+identifies these modules from the import statements. An `index.html` file
+mounts the application with a pinned `@stlite/browser` version.
 
 ```
 python web/build_pages.py --out ../geodomelab-site --check

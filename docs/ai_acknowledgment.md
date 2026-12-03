@@ -43,7 +43,7 @@ are summarised below.
 | Hand calculations, cases F1 to F10 | Force method, closed-form solutions and AISC 360-16 equations evaluated by hand (temperature, settlement, springs, wind, natural frequencies, snap-through, fabrication angles, member strength) |
 | Built-in verification suite | Closed-form solutions, published Class I chord factors, Euler's formula, free bodies by the method of sections, membrane theory |
 | Nonlinear equilibrium path | Closed-form solution of the von Mises truss, and published results for the star dome (Greco and Venturini 2006; Iu and Bradford 2012) |
-| Independent program | OpenSees: statics, natural modes, buckling and the corotational path, including a control run perturbed by 1 part per million (ppm), which the comparison detects |
+| Independent program | OpenSees: statics, natural modes and the corotational path, including the load factor at the first limit point, and a control run perturbed by 1 part per million (ppm), which the comparison detects. The linear buckling load factor is not compared, because OpenSees has no built-in linear buckling analysis |
 
 Some checks exist because the AI-generated work contained errors.
 The following examples illustrate this.
@@ -54,6 +54,10 @@ The following examples illustrate this.
 2. An early "mesh convergence" check compared domes of different frequency.
    Each frequency defines a different structure. The check was therefore
    removed and replaced by method-of-sections and membrane-theory checks.
+   The verification suite still solves the 2V, 3V, 4V, 6V and 8V domes under
+   the same pressure, but only as a parameter study. Its single check
+   requires that the largest displacement does not grow by more than 0.1 %
+   from one frequency to the next.
 3. The default load combinations initially omitted the combination
    1.2D + 1.6S + 0.5W of ASCE 7-16 (American Society of Civil Engineers) and
    contained no live load combination. A review identified the omission, and
